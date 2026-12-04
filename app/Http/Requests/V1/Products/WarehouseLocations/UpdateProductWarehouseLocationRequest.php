@@ -6,6 +6,7 @@ use App\Enums\Products\WarehouseLocations\ProductWarehouseLocationStatus;
 use App\Enums\Products\WarehouseLocations\ProductWarehouseLocationType;
 use App\Models\ProductWarehouseLocation;
 use App\Models\ProductWarehouseLocationTranslation;
+use App\Traits\LogActivity;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,6 +20,8 @@ use function __;
  */
 class UpdateProductWarehouseLocationRequest extends FormRequest
 {
+    use LogActivity;
+
     /**
      * Chemin de base pour les traductions des messages de validation.
      */
@@ -37,7 +40,17 @@ class UpdateProductWarehouseLocationRequest extends FormRequest
      */
     protected function getLocationId(): ?int
     {
-        return $this->route('productWarehouseLocation')?->id;
+        $location = $this->route('productWarehouseLocation');
+
+        if (! $location) {
+
+            // Log de l'erreur : emplacement introuvable pour la mise à jour
+            $this->logActivity(type: 'error', action: 'backend.product-warehouse-locations.update', context: ['location_uuid' => $this->route('productWarehouseLocation')?->uuid], message: 'ProductWarehouseLocation not found for update.', activity: __("{$this->backendLangPath}.not_found"), is_success: false);
+
+            abort(404, __("{$this->backendLangPath}.not_found"));
+        }
+
+        return $location->id;
     }
 
     public function rules(): array

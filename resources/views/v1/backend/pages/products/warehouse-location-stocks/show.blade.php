@@ -58,7 +58,7 @@
                                 <div class="row mb-3 align-items-center">
                                     <div class="col-4 text-muted fw-semibold">{{ __('Emplacement') }}</div>
                                     <div class="col-8">
-                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $productWarehouseLocationStock->location?->uuid]) }}" class="text-decoration-none">
+                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $productWarehouseLocationStock->location?->uuid, 'slug' => $productWarehouseLocationStock->location?->active_translation?->slug ?? 'null']) }}" class="text-decoration-none">
                                             <span class="badge badge-soft-primary">{{ $productWarehouseLocationStock->location?->code ?? '—' }}</span>
                                         </a>
                                     </div>

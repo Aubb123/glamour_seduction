@@ -62,10 +62,17 @@ class PermissionSeeder extends Seeder
         'product-variants' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Variantes de produits (module Boutique)
         'product-warehouses' => ['toggle_visibility', 'audits', 'activity_logs'], // Entrepôts de produits (module Boutique)
         'product-warehouse-translations' => [], // Traductions des entrepôts de produits
+        'product-shops' => ['toggle_visibility', 'audits', 'activity_logs'], // Boutiques (module Boutique)
+        'product-shop-translations' => [], // Traductions des boutiques
+        'product-shop-locations' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Emplacements de boutique (module Boutique)
+        'product-shop-location-translations' => [], // Traductions des emplacements de boutique
         'product-warehouse-locations' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Emplacements d'entrepôt (module Boutique)
         'product-warehouse-location-translations' => [], // Traductions des emplacements d'entrepôt
         'product-warehouse-stocks' => ['audits', 'activity_logs'], // Stocks par entrepôt (module Boutique)
+        'product-shop-stocks' => ['audits', 'activity_logs'], // Stocks par boutique (module Boutique)
+        'product-shop-location-stocks' => ['audits', 'activity_logs'], // Stocks par emplacement de boutique (module Boutique)
         'product-warehouse-location-stocks' => ['audits', 'activity_logs'], // Stocks par emplacement (module Boutique)
+        'product-stock-movements' => ['audits', 'activity_logs'], // Mouvements de stock (module Boutique)
 
         'faqs' => ['toggle_active', 'audits', 'activity_logs'], // FAQs
         'faq-translations' => [], // Traductions des FAQs
@@ -215,6 +222,15 @@ class PermissionSeeder extends Seeder
             'product-warehouses.update',
             // product-warehouse-translations (index, create, store, show, edit, update)
 
+            // product-shops
+            'product-shops.index',
+            'product-shops.show',
+            'product-shops.create',
+            'product-shops.store',
+            'product-shops.edit',
+            'product-shops.update',
+            // product-shop-translations (index, create, store, show, edit, update)
+
             // product-warehouse-locations
             'product-warehouse-locations.index',
             'product-warehouse-locations.show',
@@ -231,6 +247,22 @@ class PermissionSeeder extends Seeder
             'product-warehouse-stocks.store',
             'product-warehouse-stocks.edit',
             'product-warehouse-stocks.update',
+
+            // product-shop-stocks
+            'product-shop-stocks.index',
+            'product-shop-stocks.show',
+            'product-shop-stocks.create',
+            'product-shop-stocks.store',
+            'product-shop-stocks.edit',
+            'product-shop-stocks.update',
+
+            // product-shop-location-stocks
+            'product-shop-location-stocks.index',
+            'product-shop-location-stocks.show',
+            'product-shop-location-stocks.create',
+            'product-shop-location-stocks.store',
+            'product-shop-location-stocks.edit',
+            'product-shop-location-stocks.update',
 
             // product-warehouse-location-stocks
             'product-warehouse-location-stocks.index',

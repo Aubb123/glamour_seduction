@@ -27,12 +27,9 @@ class ProductWarehouseLocationTranslationController extends Controller
     // ─────────────────────────────────────────────
     // DESTROY (soft delete d'une traduction)
     // ─────────────────────────────────────────────
-    public function backend_product_warehouse_location_translations_destroy(ProductWarehouseLocationTranslation $productWarehouseLocationTranslation): RedirectResponse
+    public function backend_product_warehouse_location_translations_destroy(ProductWarehouseLocationTranslation $translation): RedirectResponse
     {
         try {
-
-            // Traduction résolue par le binding implicite sur uuid (route {productWarehouseLocationTranslation})
-            $translation = $productWarehouseLocationTranslation;
 
             $this->productWarehouseLocationTranslationService->backend_product_warehouse_location_translations_destroy($translation);
 

@@ -44,6 +44,13 @@ use App\Http\Controllers\V1\ProductBrandTranslationController as V1ProductBrandT
 use App\Http\Controllers\V1\ProductCategoryController as V1ProductCategoryController;
 use App\Http\Controllers\V1\ProductCategoryTranslationController as V1ProductCategoryTranslationController;
 use App\Http\Controllers\V1\ProductController as V1ProductController;
+use App\Http\Controllers\V1\ProductShopController as V1ProductShopController;
+use App\Http\Controllers\V1\ProductShopLocationController as V1ProductShopLocationController;
+use App\Http\Controllers\V1\ProductShopLocationStockController as V1ProductShopLocationStockController;
+use App\Http\Controllers\V1\ProductShopLocationTranslationController as V1ProductShopLocationTranslationController;
+use App\Http\Controllers\V1\ProductShopStockController as V1ProductShopStockController;
+use App\Http\Controllers\V1\ProductShopTranslationController as V1ProductShopTranslationController;
+use App\Http\Controllers\V1\ProductStockMovementController as V1ProductStockMovementController;
 use App\Http\Controllers\V1\ProductTagController as V1ProductTagController;
 use App\Http\Controllers\V1\ProductTagTranslationController as V1ProductTagTranslationController;
 use App\Http\Controllers\V1\ProductTranslationController as V1ProductTranslationController;
@@ -537,6 +544,31 @@ if ($version && $version->code === 'v1') {
             Route::delete('/backend/product-warehouse-translations/force-destroy/{uuid}', 'backend_product_warehouse_translations_force_destroy')->middleware(['permission:product-warehouse-translations.force_destroy'])->name('backend.product-warehouse-translations.force_destroy');
         });
 
+        // Routes pour : Gestion des Boutiques (module Boutique)
+        Route::controller(V1ProductShopController::class)->group(function () {
+            Route::get('/backend/product-shops/index', 'backend_product_shops_index')->middleware(['permission:product-shops.index'])->name('backend.product-shops.index');
+            Route::get('/backend/product-shops/create', 'backend_product_shops_create')->middleware(['permission:product-shops.create'])->name('backend.product-shops.create');
+            Route::post('/backend/product-shops/store', 'backend_product_shops_store')->middleware(['permission:product-shops.store'])->name('backend.product-shops.store');
+            Route::get('/backend/product-shops/show/{productShop}/{slug}', 'backend_product_shops_show')->middleware(['permission:product-shops.show'])->name('backend.product-shops.show');
+            Route::get('/backend/product-shops/audits/{productShop}/{slug}', 'backend_product_shops_audits')->middleware(['permission:product-shops.audits'])->name('backend.product-shops.audits');
+            Route::get('/backend/product-shops/activity-logs/{productShop}/{slug}', 'backend_product_shops_activity_logs')->middleware(['permission:product-shops.activity_logs'])->name('backend.product-shops.activity-logs');
+            Route::get('/backend/product-shops/locations/{productShop}/{slug}', 'backend_product_shops_locations')->middleware(['permission:product-shop-locations.index'])->name('backend.product-shops.locations');
+            Route::get('/backend/product-shops/edit/{productShop}', 'backend_product_shops_edit')->middleware(['permission:product-shops.edit'])->name('backend.product-shops.edit');
+            Route::put('/backend/product-shops/update/{productShop}', 'backend_product_shops_update')->middleware(['permission:product-shops.update'])->name('backend.product-shops.update');
+            Route::patch('/backend/product-shops/change-status/{productShop}', 'backend_product_shops_change_status')->middleware(['permission:product-shops.toggle_visibility'])->name('backend.product-shops.change_status');
+            Route::patch('/backend/product-shops/set-default/{productShop}', 'backend_product_shops_set_default')->middleware(['permission:product-shops.toggle_visibility'])->name('backend.product-shops.set_default');
+            Route::delete('/backend/product-shops/destroy/{productShop}', 'backend_product_shops_destroy')->middleware(['permission:product-shops.destroy'])->name('backend.product-shops.destroy');
+            Route::get('/backend/product-shops/trashed', 'backend_product_shops_trashed')->middleware(['permission:product-shops.trashed'])->name('backend.product-shops.trashed');
+            Route::patch('/backend/product-shops/restore/{uuid}', 'backend_product_shops_restore')->middleware(['permission:product-shops.restore'])->name('backend.product-shops.restore');
+            Route::delete('/backend/product-shops/force-destroy/{uuid}', 'backend_product_shops_force_destroy')->middleware(['permission:product-shops.force_destroy'])->name('backend.product-shops.force_destroy');
+        });
+        Route::controller(V1ProductShopTranslationController::class)->group(function () {
+            Route::delete('/backend/product-shop-translations/destroy/{productShopTranslation}', 'backend_product_shop_translations_destroy')->middleware(['permission:product-shop-translations.destroy'])->name('backend.product-shop-translations.destroy');
+            Route::get('/backend/product-shop-translations/trashed/{productShop}', 'backend_product_shop_translations_trashed')->middleware(['permission:product-shop-translations.trashed'])->name('backend.product-shop-translations.trashed')->withTrashed();
+            Route::patch('/backend/product-shop-translations/restore/{uuid}', 'backend_product_shop_translations_restore')->middleware(['permission:product-shop-translations.restore'])->name('backend.product-shop-translations.restore');
+            Route::delete('/backend/product-shop-translations/force-destroy/{uuid}', 'backend_product_shop_translations_force_destroy')->middleware(['permission:product-shop-translations.force_destroy'])->name('backend.product-shop-translations.force_destroy');
+        });
+
         // Routes pour : Gestion des Emplacements d'Entrepôt (module Boutique)
         // NB : le code n'étant unique que PAR ENTREPÔT, les routes de détail incluent
         // warehouse_uuid + code (identifiant métier de l'emplacement).
@@ -544,9 +576,9 @@ if ($version && $version->code === 'v1') {
             Route::get('/backend/product-warehouse-locations/index', 'backend_product_warehouse_locations_index')->middleware(['permission:product-warehouse-locations.index'])->name('backend.product-warehouse-locations.index');
             Route::get('/backend/product-warehouse-locations/create', 'backend_product_warehouse_locations_create')->middleware(['permission:product-warehouse-locations.create'])->name('backend.product-warehouse-locations.create');
             Route::post('/backend/product-warehouse-locations/store', 'backend_product_warehouse_locations_store')->middleware(['permission:product-warehouse-locations.store'])->name('backend.product-warehouse-locations.store');
-            Route::get('/backend/product-warehouse-locations/show/{productWarehouseLocation}', 'backend_product_warehouse_locations_show')->middleware(['permission:product-warehouse-locations.show'])->name('backend.product-warehouse-locations.show');
-            Route::get('/backend/product-warehouse-locations/audits/{productWarehouseLocation}', 'backend_product_warehouse_locations_audits')->middleware(['permission:product-warehouse-locations.audits'])->name('backend.product-warehouse-locations.audits');
-            Route::get('/backend/product-warehouse-locations/activity-logs/{productWarehouseLocation}', 'backend_product_warehouse_locations_activity_logs')->middleware(['permission:product-warehouse-locations.activity_logs'])->name('backend.product-warehouse-locations.activity-logs');
+            Route::get('/backend/product-warehouse-locations/show/{productWarehouseLocation}/{slug}', 'backend_product_warehouse_locations_show')->middleware(['permission:product-warehouse-locations.show'])->name('backend.product-warehouse-locations.show');
+            Route::get('/backend/product-warehouse-locations/audits/{productWarehouseLocation}/{slug}', 'backend_product_warehouse_locations_audits')->middleware(['permission:product-warehouse-locations.audits'])->name('backend.product-warehouse-locations.audits');
+            Route::get('/backend/product-warehouse-locations/activity-logs/{productWarehouseLocation}/{slug}', 'backend_product_warehouse_locations_activity_logs')->middleware(['permission:product-warehouse-locations.activity_logs'])->name('backend.product-warehouse-locations.activity-logs');
             Route::get('/backend/product-warehouse-locations/edit/{productWarehouseLocation}', 'backend_product_warehouse_locations_edit')->middleware(['permission:product-warehouse-locations.edit'])->name('backend.product-warehouse-locations.edit');
             Route::put('/backend/product-warehouse-locations/update/{productWarehouseLocation}', 'backend_product_warehouse_locations_update')->middleware(['permission:product-warehouse-locations.update'])->name('backend.product-warehouse-locations.update');
             Route::patch('/backend/product-warehouse-locations/activate/{productWarehouseLocation}', 'backend_product_warehouse_locations_activate')->middleware(['permission:product-warehouse-locations.activate'])->name('backend.product-warehouse-locations.activate');
@@ -557,10 +589,34 @@ if ($version && $version->code === 'v1') {
             Route::delete('/backend/product-warehouse-locations/force-destroy/{uuid}', 'backend_product_warehouse_locations_force_destroy')->middleware(['permission:product-warehouse-locations.force_destroy'])->name('backend.product-warehouse-locations.force_destroy');
         });
         Route::controller(V1ProductWarehouseLocationTranslationController::class)->group(function () {
-            Route::delete('/backend/product-warehouse-location-translations/destroy/{productWarehouseLocationTranslation}', 'backend_product_warehouse_location_translations_destroy')->middleware(['permission:product-warehouse-location-translations.destroy'])->name('backend.product-warehouse-location-translations.destroy');
+            Route::delete('/backend/product-warehouse-location-translations/destroy/{translation}', 'backend_product_warehouse_location_translations_destroy')->middleware(['permission:product-warehouse-location-translations.destroy'])->name('backend.product-warehouse-location-translations.destroy');
             Route::get('/backend/product-warehouse-location-translations/trashed/{productWarehouseLocation}', 'backend_product_warehouse_location_translations_trashed')->middleware(['permission:product-warehouse-location-translations.trashed'])->name('backend.product-warehouse-location-translations.trashed')->withTrashed();
             Route::patch('/backend/product-warehouse-location-translations/restore/{uuid}', 'backend_product_warehouse_location_translations_restore')->middleware(['permission:product-warehouse-location-translations.restore'])->name('backend.product-warehouse-location-translations.restore');
             Route::delete('/backend/product-warehouse-location-translations/force-destroy/{uuid}', 'backend_product_warehouse_location_translations_force_destroy')->middleware(['permission:product-warehouse-location-translations.force_destroy'])->name('backend.product-warehouse-location-translations.force_destroy');
+        });
+
+        // Routes pour : Gestion des Emplacements de Boutique (module Boutique)
+        Route::controller(V1ProductShopLocationController::class)->group(function () {
+            Route::get('/backend/product-shop-locations/index', 'backend_product_shop_locations_index')->middleware(['permission:product-shop-locations.index'])->name('backend.product-shop-locations.index');
+            Route::get('/backend/product-shop-locations/create', 'backend_product_shop_locations_create')->middleware(['permission:product-shop-locations.create'])->name('backend.product-shop-locations.create');
+            Route::post('/backend/product-shop-locations/store', 'backend_product_shop_locations_store')->middleware(['permission:product-shop-locations.store'])->name('backend.product-shop-locations.store');
+            Route::get('/backend/product-shop-locations/show/{productShopLocation}/{slug}', 'backend_product_shop_locations_show')->middleware(['permission:product-shop-locations.show'])->name('backend.product-shop-locations.show');
+            Route::get('/backend/product-shop-locations/audits/{productShopLocation}/{slug}', 'backend_product_shop_locations_audits')->middleware(['permission:product-shop-locations.audits'])->name('backend.product-shop-locations.audits');
+            Route::get('/backend/product-shop-locations/activity-logs/{productShopLocation}/{slug}', 'backend_product_shop_locations_activity_logs')->middleware(['permission:product-shop-locations.activity_logs'])->name('backend.product-shop-locations.activity-logs');
+            Route::get('/backend/product-shop-locations/edit/{productShopLocation}', 'backend_product_shop_locations_edit')->middleware(['permission:product-shop-locations.edit'])->name('backend.product-shop-locations.edit');
+            Route::put('/backend/product-shop-locations/update/{productShopLocation}', 'backend_product_shop_locations_update')->middleware(['permission:product-shop-locations.update'])->name('backend.product-shop-locations.update');
+            Route::patch('/backend/product-shop-locations/activate/{productShopLocation}', 'backend_product_shop_locations_activate')->middleware(['permission:product-shop-locations.activate'])->name('backend.product-shop-locations.activate');
+            Route::patch('/backend/product-shop-locations/deactivate/{productShopLocation}', 'backend_product_shop_locations_deactivate')->middleware(['permission:product-shop-locations.deactivate'])->name('backend.product-shop-locations.deactivate');
+            Route::delete('/backend/product-shop-locations/destroy/{productShopLocation}', 'backend_product_shop_locations_destroy')->middleware(['permission:product-shop-locations.destroy'])->name('backend.product-shop-locations.destroy');
+            Route::get('/backend/product-shop-locations/trashed', 'backend_product_shop_locations_trashed')->middleware(['permission:product-shop-locations.trashed'])->name('backend.product-shop-locations.trashed');
+            Route::patch('/backend/product-shop-locations/restore/{uuid}', 'backend_product_shop_locations_restore')->middleware(['permission:product-shop-locations.restore'])->name('backend.product-shop-locations.restore');
+            Route::delete('/backend/product-shop-locations/force-destroy/{uuid}', 'backend_product_shop_locations_force_destroy')->middleware(['permission:product-shop-locations.force_destroy'])->name('backend.product-shop-locations.force_destroy');
+        });
+        Route::controller(V1ProductShopLocationTranslationController::class)->group(function () {
+            Route::delete('/backend/product-shop-location-translations/destroy/{productShopLocationTranslation}', 'backend_product_shop_location_translations_destroy')->middleware(['permission:product-shop-location-translations.destroy'])->name('backend.product-shop-location-translations.destroy');
+            Route::get('/backend/product-shop-location-translations/trashed/{productShopLocation}', 'backend_product_shop_location_translations_trashed')->middleware(['permission:product-shop-location-translations.trashed'])->name('backend.product-shop-location-translations.trashed')->withTrashed();
+            Route::patch('/backend/product-shop-location-translations/restore/{uuid}', 'backend_product_shop_location_translations_restore')->middleware(['permission:product-shop-location-translations.restore'])->name('backend.product-shop-location-translations.restore');
+            Route::delete('/backend/product-shop-location-translations/force-destroy/{uuid}', 'backend_product_shop_location_translations_force_destroy')->middleware(['permission:product-shop-location-translations.force_destroy'])->name('backend.product-shop-location-translations.force_destroy');
         });
 
         // Routes pour : Gestion des Stocks par Entrepôt (module Boutique)
@@ -580,6 +636,40 @@ if ($version && $version->code === 'v1') {
             Route::delete('/backend/product-warehouse-stocks/force-destroy/{uuid}', 'backend_product_warehouse_stocks_force_destroy')->middleware(['permission:product-warehouse-stocks.force_destroy'])->name('backend.product-warehouse-stocks.force_destroy');
         });
 
+        // Routes pour : Gestion des Stocks par Boutique (module Boutique)
+        // NB : un solde courant ne se supprime pas logiquement (pas de corbeille).
+        Route::controller(V1ProductShopStockController::class)->group(function () {
+            Route::get('/backend/product-shop-stocks/index', 'backend_product_shop_stocks_index')->middleware(['permission:product-shop-stocks.index'])->name('backend.product-shop-stocks.index');
+            Route::get('/backend/product-shop-stocks/create', 'backend_product_shop_stocks_create')->middleware(['permission:product-shop-stocks.create'])->name('backend.product-shop-stocks.create');
+            Route::post('/backend/product-shop-stocks/store', 'backend_product_shop_stocks_store')->middleware(['permission:product-shop-stocks.store'])->name('backend.product-shop-stocks.store');
+            Route::get('/backend/product-shop-stocks/show/{productShopStock}', 'backend_product_shop_stocks_show')->middleware(['permission:product-shop-stocks.show'])->name('backend.product-shop-stocks.show');
+            Route::get('/backend/product-shop-stocks/audits/{productShopStock}', 'backend_product_shop_stocks_audits')->middleware(['permission:product-shop-stocks.audits'])->name('backend.product-shop-stocks.audits');
+            Route::get('/backend/product-shop-stocks/activity-logs/{productShopStock}', 'backend_product_shop_stocks_activity_logs')->middleware(['permission:product-shop-stocks.activity_logs'])->name('backend.product-shop-stocks.activity-logs');
+            Route::get('/backend/product-shop-stocks/edit/{productShopStock}', 'backend_product_shop_stocks_edit')->middleware(['permission:product-shop-stocks.edit'])->name('backend.product-shop-stocks.edit');
+            Route::put('/backend/product-shop-stocks/update/{productShopStock}', 'backend_product_shop_stocks_update')->middleware(['permission:product-shop-stocks.update'])->name('backend.product-shop-stocks.update');
+            Route::delete('/backend/product-shop-stocks/destroy/{productShopStock}', 'backend_product_shop_stocks_destroy')->middleware(['permission:product-shop-stocks.destroy'])->name('backend.product-shop-stocks.destroy');
+            Route::get('/backend/product-shop-stocks/trashed', 'backend_product_shop_stocks_trashed')->middleware(['permission:product-shop-stocks.trashed'])->name('backend.product-shop-stocks.trashed');
+            Route::patch('/backend/product-shop-stocks/restore/{uuid}', 'backend_product_shop_stocks_restore')->middleware(['permission:product-shop-stocks.restore'])->name('backend.product-shop-stocks.restore');
+            Route::delete('/backend/product-shop-stocks/force-destroy/{uuid}', 'backend_product_shop_stocks_force_destroy')->middleware(['permission:product-shop-stocks.force_destroy'])->name('backend.product-shop-stocks.force_destroy');
+        });
+
+        // Routes pour : Gestion des Stocks par Emplacement de Boutique (module Boutique)
+        // NB : un solde courant ne se supprime pas logiquement (pas de corbeille).
+        Route::controller(V1ProductShopLocationStockController::class)->group(function () {
+            Route::get('/backend/product-shop-location-stocks/index', 'backend_product_shop_location_stocks_index')->middleware(['permission:product-shop-location-stocks.index'])->name('backend.product-shop-location-stocks.index');
+            Route::get('/backend/product-shop-location-stocks/create', 'backend_product_shop_location_stocks_create')->middleware(['permission:product-shop-location-stocks.create'])->name('backend.product-shop-location-stocks.create');
+            Route::post('/backend/product-shop-location-stocks/store', 'backend_product_shop_location_stocks_store')->middleware(['permission:product-shop-location-stocks.store'])->name('backend.product-shop-location-stocks.store');
+            Route::get('/backend/product-shop-location-stocks/show/{productShopLocationStock}', 'backend_product_shop_location_stocks_show')->middleware(['permission:product-shop-location-stocks.show'])->name('backend.product-shop-location-stocks.show');
+            Route::get('/backend/product-shop-location-stocks/audits/{productShopLocationStock}', 'backend_product_shop_location_stocks_audits')->middleware(['permission:product-shop-location-stocks.audits'])->name('backend.product-shop-location-stocks.audits');
+            Route::get('/backend/product-shop-location-stocks/activity-logs/{productShopLocationStock}', 'backend_product_shop_location_stocks_activity_logs')->middleware(['permission:product-shop-location-stocks.activity_logs'])->name('backend.product-shop-location-stocks.activity-logs');
+            Route::get('/backend/product-shop-location-stocks/edit/{productShopLocationStock}', 'backend_product_shop_location_stocks_edit')->middleware(['permission:product-shop-location-stocks.edit'])->name('backend.product-shop-location-stocks.edit');
+            Route::put('/backend/product-shop-location-stocks/update/{productShopLocationStock}', 'backend_product_shop_location_stocks_update')->middleware(['permission:product-shop-location-stocks.update'])->name('backend.product-shop-location-stocks.update');
+            Route::delete('/backend/product-shop-location-stocks/destroy/{productShopLocationStock}', 'backend_product_shop_location_stocks_destroy')->middleware(['permission:product-shop-location-stocks.destroy'])->name('backend.product-shop-location-stocks.destroy');
+            Route::get('/backend/product-shop-location-stocks/trashed', 'backend_product_shop_location_stocks_trashed')->middleware(['permission:product-shop-location-stocks.trashed'])->name('backend.product-shop-location-stocks.trashed');
+            Route::patch('/backend/product-shop-location-stocks/restore/{uuid}', 'backend_product_shop_location_stocks_restore')->middleware(['permission:product-shop-location-stocks.restore'])->name('backend.product-shop-location-stocks.restore');
+            Route::delete('/backend/product-shop-location-stocks/force-destroy/{uuid}', 'backend_product_shop_location_stocks_force_destroy')->middleware(['permission:product-shop-location-stocks.force_destroy'])->name('backend.product-shop-location-stocks.force_destroy');
+        });
+
         // Routes pour : Gestion des Stocks par Emplacement (module Boutique)
         // NB : un solde courant ne se supprime pas logiquement (pas de corbeille).
         Route::controller(V1ProductWarehouseLocationStockController::class)->group(function () {
@@ -595,6 +685,15 @@ if ($version && $version->code === 'v1') {
             Route::get('/backend/product-warehouse-location-stocks/trashed', 'backend_product_warehouse_location_stocks_trashed')->middleware(['permission:product-warehouse-location-stocks.trashed'])->name('backend.product-warehouse-location-stocks.trashed');
             Route::patch('/backend/product-warehouse-location-stocks/restore/{uuid}', 'backend_product_warehouse_location_stocks_restore')->middleware(['permission:product-warehouse-location-stocks.restore'])->name('backend.product-warehouse-location-stocks.restore');
             Route::delete('/backend/product-warehouse-location-stocks/force-destroy/{uuid}', 'backend_product_warehouse_location_stocks_force_destroy')->middleware(['permission:product-warehouse-location-stocks.force_destroy'])->name('backend.product-warehouse-location-stocks.force_destroy');
+        });
+
+        // Routes pour : Gestion des Mouvements de Stock (module Boutique)
+        // NB : journal d'audit — pas de corbeille ni de suppression.
+        Route::controller(V1ProductStockMovementController::class)->group(function () {
+            Route::get('/backend/product-stock-movements/index', 'backend_product_stock_movements_index')->middleware(['permission:product-stock-movements.index'])->name('backend.product-stock-movements.index');
+            Route::get('/backend/product-stock-movements/create', 'backend_product_stock_movements_create')->middleware(['permission:product-stock-movements.create'])->name('backend.product-stock-movements.create');
+            Route::post('/backend/product-stock-movements/store', 'backend_product_stock_movements_store')->middleware(['permission:product-stock-movements.store'])->name('backend.product-stock-movements.store');
+            Route::get('/backend/product-stock-movements/show/{productStockMovement}', 'backend_product_stock_movements_show')->middleware(['permission:product-stock-movements.show'])->name('backend.product-stock-movements.show');
         });
 
         // Routes pour : Gestion des Catégories de Blog

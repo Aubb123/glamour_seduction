@@ -69,7 +69,7 @@
                                     </td>
 
                                     <td>
-                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $productWarehouseLocationStock->location?->uuid]) }}" class="text-decoration-none">
+                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $productWarehouseLocationStock->location?->uuid, 'slug' => $productWarehouseLocationStock->location?->active_translation?->slug ?? 'null']) }}" class="text-decoration-none">
                                             <span class="badge badge-soft-primary">{{ $productWarehouseLocationStock->location?->code ?? '—' }}</span>
                                         </a>
                                     </td>
@@ -85,15 +85,19 @@
                                     </td>
 
                                     <td>
-                                        <span class="badge badge-soft-primary">
-                                            <i class="bx bx-file me-1"></i> {{ $productWarehouseLocationStock->audits_count ?? 0 }}
-                                        </span>
+                                        <a href="{{ route('backend.product-warehouse-location-stocks.audits', ['productWarehouseLocationStock' => $productWarehouseLocationStock->uuid]) }}" class="text-decoration-none">
+                                            <span class="badge badge-soft-primary">
+                                                <i class="bx bx-file me-1"></i> {{ $productWarehouseLocationStock->audits_count ?? 0 }}
+                                            </span>
+                                        </a>
                                     </td>
 
                                     <td>
-                                        <span class="badge badge-soft-info">
-                                            <i class="bx bx-pulse me-1"></i> {{ $productWarehouseLocationStock->activity_logs_count ?? 0 }}
-                                        </span>
+                                        <a href="{{ route('backend.product-warehouse-location-stocks.activity-logs', ['productWarehouseLocationStock' => $productWarehouseLocationStock->uuid]) }}" class="text-decoration-none">
+                                            <span class="badge badge-soft-info">
+                                                <i class="bx bx-pulse me-1"></i> {{ $productWarehouseLocationStock->activity_logs_count ?? 0 }}
+                                            </span>
+                                        </a>
                                     </td>
 
                                     <td class="text-muted">

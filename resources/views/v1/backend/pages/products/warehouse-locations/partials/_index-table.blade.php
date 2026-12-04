@@ -103,13 +103,13 @@
                                     <td>{{ $loop->iteration }}</td>
 
                                     <td>
-                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid]) }}" class="text-decoration-none text-nowrap">
+                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null']) }}" class="text-decoration-none text-nowrap">
                                             <code>{{ $location->code }}</code>
                                         </a>
                                     </td>
 
                                     <td class="fw-bold">
-                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid]) }}" class="text-decoration-none text-nowrap">
+                                        <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null']) }}" class="text-decoration-none text-nowrap">
                                             {{ Str::limit($location->active_translation?->name ?? '—', 30) }}
                                         </a>
                                     </td>
@@ -126,7 +126,7 @@
 
                                     <td>
                                         @if ($location->parent)
-                                            <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->parent->uuid]) }}"
+                                            <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->parent->uuid, 'slug' => $location->parent->active_translation?->slug ?? 'null']) }}"
                                                class="badge badge-soft-info text-decoration-none">
                                                 {{ $location->parent->code }}
                                             </a>
@@ -153,7 +153,7 @@
                                     </td>
 
                                     <td>
-                                        <a href="{{ route('backend.product-warehouse-locations.audits', ['productWarehouseLocation' => $location->uuid]) }}"
+                                        <a href="{{ route('backend.product-warehouse-locations.audits', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null']) }}"
                                            class="text-decoration-none">
                                             <span class="badge badge-soft-primary">
                                                 <i class="bx bx-file me-1"></i> {{ $location->audits_count ?? 0 }}
@@ -162,7 +162,7 @@
                                     </td>
 
                                     <td>
-                                        <a href="{{ route('backend.product-warehouse-locations.activity-logs', ['productWarehouseLocation' => $location->uuid]) }}"
+                                        <a href="{{ route('backend.product-warehouse-locations.activity-logs', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null']) }}"
                                            class="text-decoration-none">
                                             <span class="badge badge-soft-info">
                                                 <i class="bx bx-pulse me-1"></i> {{ $location->activity_logs_count ?? 0 }}
@@ -201,7 +201,7 @@
                                             </div>
                                         @else
                                             <div class="hstack gap-2 fs-15">
-                                                <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid]) }}" class="btn btn-sm btn-light" title="{{ __('Voir') }}">
+                                                <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null']) }}" class="btn btn-sm btn-light" title="{{ __('Voir') }}">
                                                     <i class="bx bx-show"></i>
                                                 </a>
 

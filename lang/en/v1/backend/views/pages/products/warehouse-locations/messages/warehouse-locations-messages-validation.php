@@ -54,6 +54,12 @@ return [
                 'max' => 'The name cannot exceed 150 characters.',
                 'unique_in_warehouse' => 'This name is already used by another location of this warehouse for this language (trash included).',
             ],
+            'slug' => [
+                'required' => 'The slug is required for each translation.',
+                'string' => 'The slug must be a string.',
+                'max' => 'The slug may not be greater than 255 characters.',
+                'unique' => 'The slug must be unique for each language.',
+            ],
             'description' => [
                 'required' => 'The description is required.',
                 'string' => 'The description must be a string.',

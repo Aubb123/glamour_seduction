@@ -13,6 +13,9 @@ class ProductWarehouseLocationTranslationService
     // Chemin de base pour les traductions (centralisé)
     protected string $backendLangPath = 'v1/backend/views/pages/products/warehouse-locations/messages/warehouse-locations-messages-service.warehouseLocations.translations';
 
+    // Chemin des messages génériques du backend helper (factorisés pour toutes les entités traduisibles)
+    protected string $backendHelperLangPath = 'v1/backend/others/helpers/backend-helper-messages';
+
     // ─────────────────────────────────────────────
     // DESTROY
     // ─────────────────────────────────────────────
@@ -65,25 +68,16 @@ class ProductWarehouseLocationTranslationService
             // Restauration simple (restore)
             if ($translation->trashed()) {
 
-                // Unicité du nom par entrepôt et par langue : contrôle porté par une requête dédiée
-                // car assertTranslationRestore() (BackendHelper) ne filtre que par langue, et la table
-                // de traduction ne porte pas warehouse_id.
-                $location = ProductWarehouseLocation::withTrashed()->find($translation->location_id);
-
-                if (! $location) {
-                    throw new \InvalidArgumentException(__("{$this->backendLangPath}.restore.location_not_found"));
-                }
-
-                $conflict = ProductWarehouseLocationTranslation::withTrashed()
-                    ->where('lang_id', $translation->lang_id)
-                    ->where('id', '!=', $translation->id)
-                    ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $translation->name))])
-                    ->whereHas('location', fn ($query) => $query->withTrashed()->where('warehouse_id', $location->warehouse_id))
-                    ->exists();
-
-                if ($conflict) {
-                    throw new \InvalidArgumentException(__("{$this->backendLangPath}.restore.name_conflict"));
-                }
+                // Validation générique factorisée (BackendHelper) : refuse de restaurer
+                // une traduction dont le nom/slug entre en conflit avec une autre traduction
+                // (active ou en corbeille) dans la même langue.
+                assertTranslationRestore(
+                    $translation,
+                    __('v1/backend/others/helpers/backend-helper-messages.entityLabels.warehouseLocation'),
+                    $this->backendHelperLangPath,
+                    'name',
+                    'slug'
+                );
 
                 restore_function($translation); // ← restauration de la traduction de l'emplacement sélectionné
 

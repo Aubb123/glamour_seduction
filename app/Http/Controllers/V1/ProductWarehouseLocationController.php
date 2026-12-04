@@ -95,7 +95,7 @@ class ProductWarehouseLocationController extends Controller
 
             $this->logActivity(type: 'info', action: 'backend.product-warehouse-locations.store', context: ['location_uuid' => $location->uuid, 'location_code' => $location->code], message: null, activity: __("{$this->backendLangPath}.store.success", ['name' => $locationName]), is_success: true, loggable: $location);
 
-            return redirect()->route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid])->with('success', __("{$this->backendLangPath}.store.flash_success", ['name' => $locationName]));
+            return redirect()->route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null'])->with('success', __("{$this->backendLangPath}.store.flash_success", ['name' => $locationName]));
 
         } catch (\InvalidArgumentException $e) {
 
@@ -112,12 +112,31 @@ class ProductWarehouseLocationController extends Controller
     }
 
     // ─────────────────────────────────────────────
+    // Résolution + vérification slug (helper privé)
+    // ─────────────────────────────────────────────
+    private function resolveWarehouseLocationWithSlugCheck(ProductWarehouseLocation $productWarehouseLocation, string $slug, string $action, string $langKey): ProductWarehouseLocation
+    {
+        $expectedSlug = $productWarehouseLocation->active_translation?->slug ?? 'null';
+
+        if ($expectedSlug !== $slug) {
+            // Log de l'erreur de correspondance du slug avec un message d'avertissement
+            $this->logActivity(type: 'warning', action: $action, context: ['location_uuid' => $productWarehouseLocation->uuid, 'location_slug' => $slug, 'expected_slug' => $expectedSlug], message: null, activity: __("{$this->backendLangPath}.{$langKey}.slug_mismatch"), is_success: false, loggable: $productWarehouseLocation);
+
+            abort(404);
+        }
+
+        return $productWarehouseLocation;
+    }
+
+    // ─────────────────────────────────────────────
     // SHOW
     // ─────────────────────────────────────────────
-    public function backend_product_warehouse_locations_show(ProductWarehouseLocation $productWarehouseLocation): View
+    public function backend_product_warehouse_locations_show(ProductWarehouseLocation $productWarehouseLocation, string $slug): View
     {
-        $warehouse = $productWarehouseLocation->warehouse;
-        $location = $productWarehouseLocation;
+        // Vérifie que le slug correspond
+        $location = $this->resolveWarehouseLocationWithSlugCheck($productWarehouseLocation, $slug, 'backend.product-warehouse-locations.show', 'show');
+
+        $warehouse = $location->warehouse;
 
         try {
 
@@ -151,9 +170,10 @@ class ProductWarehouseLocationController extends Controller
     // ─────────────────────────────────────────────
     // AUDITS
     // ─────────────────────────────────────────────
-    public function backend_product_warehouse_locations_audits(ProductWarehouseLocation $productWarehouseLocation): View
+    public function backend_product_warehouse_locations_audits(ProductWarehouseLocation $productWarehouseLocation, string $slug): View
     {
-        $location = $productWarehouseLocation;
+        // Vérifie que le slug correspond
+        $location = $this->resolveWarehouseLocationWithSlugCheck($productWarehouseLocation, $slug, 'backend.product-warehouse-locations.audits', 'audits');
 
         try {
 
@@ -178,9 +198,10 @@ class ProductWarehouseLocationController extends Controller
     // ─────────────────────────────────────────────
     // ACTIVITY LOGS
     // ─────────────────────────────────────────────
-    public function backend_product_warehouse_locations_activity_logs(ProductWarehouseLocation $productWarehouseLocation): View
+    public function backend_product_warehouse_locations_activity_logs(ProductWarehouseLocation $productWarehouseLocation, string $slug): View
     {
-        $location = $productWarehouseLocation;
+        // Vérifie que le slug correspond
+        $location = $this->resolveWarehouseLocationWithSlugCheck($productWarehouseLocation, $slug, 'backend.product-warehouse-locations.activity-logs', 'activity-logs');
 
         try {
 
@@ -218,8 +239,13 @@ class ProductWarehouseLocationController extends Controller
             $excludedIds = [$location->id];
             $queue = [$location->id];
 
+            // Parcours en largeur pour exclure tous les descendants de l'emplacement courant
             while ($queue !== []) {
+
+                // $parentId prend la valeur du premier élément du tableau $queue et le supprime de ce tableau
                 $parentId = array_shift($queue);
+
+                // $children récupère tous les identifiants des emplacements dont le parent_id est égal à $parentId
                 $children = ProductWarehouseLocation::where('parent_id', $parentId)->pluck('id')->all();
 
                 foreach ($children as $childId) {
@@ -230,6 +256,7 @@ class ProductWarehouseLocationController extends Controller
                 }
             }
 
+            // Récupération des emplacements parents candidats : même entrepôt, hors emplacement courant et hors descendants    
             $parentLocations = ProductWarehouseLocation::withActiveTranslation()
                 ->where('warehouse_id', $location->warehouse_id)
                 ->whereNotIn('id', $excludedIds)
@@ -272,7 +299,7 @@ class ProductWarehouseLocationController extends Controller
 
             $this->logActivity(type: 'info', action: 'backend.product-warehouse-locations.update', context: ['location_uuid' => $location->uuid, 'changes' => $changes], message: null, activity: __("{$this->backendLangPath}.update.success", ['name' => $locationName]), is_success: true, loggable: $location);
 
-            return redirect()->route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid])->with('success', __("{$this->backendLangPath}.update.flash_success", ['name' => $locationName]));
+            return redirect()->route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null'])->with('success', __("{$this->backendLangPath}.update.flash_success", ['name' => $locationName]));
 
         } catch (\InvalidArgumentException $e) {
 

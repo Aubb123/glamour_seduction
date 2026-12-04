@@ -78,15 +78,19 @@
                                     </td>
 
                                     <td>
-                                        <span class="badge badge-soft-primary">
-                                            <i class="bx bx-file me-1"></i> {{ $productWarehouseStock->audits_count ?? 0 }}
-                                        </span>
+                                        <a href="{{ route('backend.product-warehouse-stocks.audits', ['productWarehouseStock' => $productWarehouseStock->uuid]) }}" class="text-decoration-none">
+                                            <span class="badge badge-soft-primary">
+                                                <i class="bx bx-file me-1"></i> {{ $productWarehouseStock->audits_count ?? 0 }}
+                                            </span>
+                                        </a>
                                     </td>
 
                                     <td>
-                                        <span class="badge badge-soft-info">
-                                            <i class="bx bx-pulse me-1"></i> {{ $productWarehouseStock->activity_logs_count ?? 0 }}
-                                        </span>
+                                        <a href="{{ route('backend.product-warehouse-stocks.activity-logs', ['productWarehouseStock' => $productWarehouseStock->uuid]) }}" class="text-decoration-none">
+                                            <span class="badge badge-soft-info">
+                                                <i class="bx bx-pulse me-1"></i> {{ $productWarehouseStock->activity_logs_count ?? 0 }}
+                                            </span>
+                                        </a>
                                     </td>
 
                                     <td class="text-muted">

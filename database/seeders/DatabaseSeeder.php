@@ -78,6 +78,15 @@ class DatabaseSeeder extends Seeder
 
             ProductWarehouseStockSeeder::class,
             ProductWarehouseLocationStockSeeder::class,
+
+            ProductShopSeeder::class,
+            ProductShopTranslationSeeder::class,
+            ProductShopLocationSeeder::class,
+            ProductShopLocationTranslationSeeder::class,
+
+            ProductShopLocationStockSeeder::class,
+
+            ProductShopStockSeeder::class,
         ]);
 
     }

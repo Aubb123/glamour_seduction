@@ -54,6 +54,12 @@ return [
                 'max' => 'Le nom ne peut pas dépasser 150 caractères.',
                 'unique_in_warehouse' => 'Ce nom est déjà utilisé par un autre emplacement de cet entrepôt pour cette langue (corbeille incluse).',
             ],
+            'slug' => [
+                'required' => 'Le slug est requis pour chaque traduction.',
+                'string' => 'Le slug doit être une chaîne de caractères.',
+                'max' => 'Le slug ne peut pas dépasser 255 caractères.',
+                'unique' => 'Le slug doit être unique pour chaque langue.',
+            ],
             'description' => [
                 'required' => 'La description est obligatoire.',
                 'string' => 'La description doit être une chaîne de caractères.',

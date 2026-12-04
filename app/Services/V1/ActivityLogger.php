@@ -37,6 +37,10 @@ use App\Models\ProductBrand;
 use App\Models\ProductBrandTranslation;
 use App\Models\ProductCategory;
 use App\Models\ProductCategoryTranslation;
+use App\Models\ProductShop;
+use App\Models\ProductShopLocation;
+use App\Models\ProductShopLocationTranslation;
+use App\Models\ProductShopTranslation;
 use App\Models\ProductTag;
 use App\Models\ProductTagTranslation;
 use App\Models\ProductTranslation;
@@ -271,6 +275,14 @@ class ActivityLogger
                 'backend.product-warehouse-locations',
                 'v1/backend/views/pages/products/warehouse-locations/messages/warehouse-locations-messages-controller.warehouseLocations.not_found',
             ],
+            ProductShop::class => [
+                'backend.product-shops',
+                'v1/backend/views/pages/products/shops/messages/shops-messages-controller.shops.not_found',
+            ],
+            ProductShopLocation::class => [
+                'backend.product-shop-locations',
+                'v1/backend/views/pages/products/shop-locations/messages/shop-locations-messages-controller.shopLocations.not_found',
+            ],
             ProductTranslation::class => [
                 'backend.product-translations',
                 'v1/backend/views/pages/products/products/messages/products-messages-controller.products.translations.not_found',
@@ -302,6 +314,14 @@ class ActivityLogger
             ProductWarehouseLocationTranslation::class => [
                 'backend.product-warehouse-location-translations',
                 'v1/backend/views/pages/products/warehouse-locations/messages/warehouse-locations-messages-controller.warehouseLocations.translations.not_found',
+            ],
+            ProductShopTranslation::class => [
+                'backend.product-shop-translations',
+                'v1/backend/views/pages/products/shops/messages/shops-messages-controller.shops.translations.not_found',
+            ],
+            ProductShopLocationTranslation::class => [
+                'backend.product-shop-location-translations',
+                'v1/backend/views/pages/products/shop-locations/messages/shop-locations-messages-controller.shopLocations.translations.not_found',
             ],
             Permission::class => [
                 'backend.permissions',

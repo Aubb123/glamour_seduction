@@ -281,6 +281,20 @@ class SettingSeeder extends Seeder
                     ['lang_code' => 'en', 'name' => 'Maximum warehouse notes length (characters)', 'value' => null, 'description' => 'Maximum number of characters allowed for the internal notes of a warehouse.'],
                 ],
             ],
+            // Longueur maximale des notes internes d'une boutique
+            [
+                'group' => 'products',
+                'key' => 'max_product_shop_notes_length',
+                'value' => 2000,
+                'type' => 'integer',
+                'is_public' => false,
+                'is_translatable' => false,
+                'is_editable' => true,
+                'translations' => [
+                    ['lang_code' => 'fr', 'name' => 'Longueur maximale des notes de boutique (caractères)', 'value' => null, 'description' => 'Nombre maximum de caractères autorisé pour les notes internes d\'une boutique.'],
+                    ['lang_code' => 'en', 'name' => 'Maximum shop notes length (characters)', 'value' => null, 'description' => 'Maximum number of characters allowed for the internal notes of a shop.'],
+                ],
+            ],
             // Profondeur maximale de remontée de la chaîne des parents d'un emplacement
             [
                 'group' => 'products',

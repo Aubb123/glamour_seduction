@@ -5,16 +5,23 @@ namespace Database\Seeders;
 use App\Models\Lang;
 use App\Models\ProductWarehouse;
 use App\Models\ProductWarehouseLocation;
-use App\Models\ProductWarehouseLocationTranslation;
+use App\Services\V1\Controllers\ProductWarehouseLocationService;
 use Illuminate\Database\Seeder;
 
 class ProductWarehouseLocationSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Récupère les données des emplacements (avec leurs traductions) et les crée via
+     * le service ProductWarehouseLocationService::backend_product_warehouse_locations_store(),
+     * afin de centraliser la logique de création (emplacement + traductions) au même
+     * endroit que le code métier réel.
      */
     public function run(): void
     {
+        $service = app(ProductWarehouseLocationService::class);
+
         // Emplacements hiérarchiques des entrepôts réellement seedés
         // (voir ProductWarehouseSeeder : COT-01, PN-01, RET-01, TRA-01).
         // NB : les parents sont déclarés AVANT leurs enfants dans le tableau.
@@ -179,36 +186,51 @@ class ProductWarehouseLocationSeeder extends Seeder
                 continue;
             }
 
-            $location = ProductWarehouseLocation::create([
-                'warehouse_id' => $warehouse->id,
-                'parent_id' => $parent?->id,
-                'type' => $data['type'],
-                'code' => $data['code'],
-                'sort_order' => $data['sort_order'],
-                'notes' => $data['notes'],
-                'status' => $data['status'],
-            ]);
+            // Création de l'emplacement (et de ses traductions) via le service
+            $location = $service->backend_product_warehouse_locations_store(
+                $this->prepareData($data, $warehouse->id, $parent?->id)
+            );
 
             $created[$data['code']] = $location;
-
-            // Traductions fr / en de l'emplacement
-            foreach ($data['translations'] as $translation) {
-
-                $lang = Lang::where('code', $translation['lang_code'])->where('is_active', 1)->first();
-
-                if (! $lang) {
-                    $this->command->error('Langue non trouvée pour le code : '.$translation['lang_code']."\n");
-
-                    continue;
-                }
-
-                ProductWarehouseLocationTranslation::create([
-                    'location_id' => $location->id,
-                    'lang_id' => $lang->id,
-                    'name' => $translation['name'],
-                    'description' => $translation['description'],
-                ]);
-            }
         }
+    }
+
+    /**
+     * Résout les lang_code en lang_id et prépare les données pour le service.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function prepareData(array $data, int $warehouseId, ?int $parentId): array
+    {
+        $translations = [];
+
+        foreach ($data['translations'] as $translation) {
+
+            $lang = Lang::where('code', $translation['lang_code'])->where('is_active', 1)->first();
+
+            if (! $lang) {
+                $this->command->error('Langue non trouvée pour le code : '.$translation['lang_code']."\n");
+
+                continue;
+            }
+
+            $translations[] = [
+                'lang_id' => $lang->id,
+                'name' => $translation['name'],
+                'description' => $translation['description'],
+            ];
+        }
+
+        return [
+            'warehouse_id' => $warehouseId,
+            'parent_id' => $parentId,
+            'type' => $data['type'],
+            'code' => $data['code'],
+            'sort_order' => $data['sort_order'],
+            'notes' => $data['notes'],
+            'status' => $data['status'],
+            'translations' => $translations,
+        ];
     }
 }

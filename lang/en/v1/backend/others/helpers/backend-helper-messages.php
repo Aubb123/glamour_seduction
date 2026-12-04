@@ -23,6 +23,7 @@ return [
         'warehouse' => 'warehouse',
         'warehouseLocation' => 'warehouse location',
         'shop' => 'shop',
+        'shopLocation' => 'shop location',
         'role' => 'role',
         'version' => 'version',
     ],
@@ -141,6 +142,13 @@ return [
             ],
             'ProductWarehouse' => [
                 'label' => 'warehouse',
+                'demonstrative' => 'this',
+                'pronoun' => 'it',
+                'participle' => 'linked',
+                'object' => 'it',
+            ],
+            'ProductShop' => [
+                'label' => 'shop',
                 'demonstrative' => 'this',
                 'pronoun' => 'it',
                 'participle' => 'linked',

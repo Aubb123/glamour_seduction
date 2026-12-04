@@ -24,6 +24,7 @@ class UpdateSettingRequest extends FormRequest
         'min_product_images' => ['integer', 1, 50],
         'max_product_variant_images' => ['integer', 1, 50],
         'max_product_warehouse_notes_length' => ['integer', 1, 10000],
+        'max_product_shop_notes_length' => ['integer', 1, 10000],
         'max_product_tags' => ['integer', 1, 100],
         'max_blog_post_tags' => ['integer', 1, 100],
         'blog_reading_words_per_minute' => ['integer', 50, 1000],

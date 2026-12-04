@@ -18,7 +18,6 @@ class ProductWarehouseLocationTranslation extends Model
     public $timestamps = true;
 
     // Attributs autorisés pour l'assignation de masse
-    // NB : pas de slug — le nom est unique par entrepôt et par langue (règle applicative).
     protected $fillable = [
         'location_id',
         'lang_id',

@@ -141,7 +141,7 @@
                                             <label for="name_{{ $lang->code }}" class="form-label">{{ __('Nom') }} <span class="text-danger">*</span> <span class="text-muted">({{ $lang->name }})</span></label>
                                             <input type="text" name="translations[{{ $lang->code }}][name]" id="name_{{ $lang->code }}" class="form-control @error('translations.' . $lang->code . '.name') is-invalid @enderror" placeholder="ex : Étagère 1" value="{{ old('translations.' . $lang->code . '.name') }}" maxlength="150" required />
                                             @error('translations.' . $lang->code . '.name') <div class="invalid-feedback">{{ ucfirst($lang->name) }} : {{ $message }}</div> @enderror
-                                            <small class="text-muted">{{ __('Le nom doit être unique dans cet entrepôt pour cette langue.') }}</small>
+                                            <small class="text-muted">{{ __('Le slug sera généré automatiquement.') }}</small>
                                         </div>
 
                                         <div class="mb-3">

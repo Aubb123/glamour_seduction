@@ -23,6 +23,7 @@ return [
             'warning' => 'Attempt to view an unknown location: :uuid',
             'error' => 'Error while viewing the location: :uuid',
             'code_mismatch' => 'The location code does not match the expected code.',
+            'slug_mismatch' => 'The location slug does not match the expected slug.',
         ],
         'edit' => [
             'success' => 'Accessing the location edit page: :name',
@@ -94,12 +95,14 @@ return [
             'warning' => 'Attempt to view the audits of an unknown location: :uuid',
             'error' => 'Error while viewing the audits of the location: :uuid',
             'code_mismatch' => 'The location code does not match the expected code.',
+            'slug_mismatch' => 'The location slug does not match the expected slug.',
         ],
         'activity-logs' => [
             'success' => 'Viewing the activity logs of the location: :name',
             'warning' => 'Attempt to view the activity logs of an unknown location: :uuid',
             'error' => 'Error while viewing the activity logs of the location: :uuid',
             'code_mismatch' => 'The location code does not match the expected code.',
+            'slug_mismatch' => 'The location slug does not match the expected slug.',
         ],
         'translations' => [
             'not_found' => 'Attempt to access an unknown location translation (UUID: :uuid).',

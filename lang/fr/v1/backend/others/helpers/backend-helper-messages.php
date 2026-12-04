@@ -23,6 +23,7 @@ return [
         'warehouse' => 'entrepôt',
         'warehouseLocation' => 'emplacement d\'entrepôt',
         'shop' => 'boutique',
+        'shopLocation' => 'emplacement de boutique',
         'role' => 'rôle',
         'version' => 'version',
     ],
@@ -145,6 +146,13 @@ return [
                 'pronoun' => 'il',
                 'participle' => 'lié',
                 'object' => 'le',
+            ],
+            'ProductShop' => [
+                'label' => 'boutique',
+                'demonstrative' => 'cette',
+                'pronoun' => 'elle',
+                'participle' => 'liée',
+                'object' => 'la',
             ],
             'ProductWarehouseLocation' => [
                 'label' => 'emplacement d\'entrepôt',

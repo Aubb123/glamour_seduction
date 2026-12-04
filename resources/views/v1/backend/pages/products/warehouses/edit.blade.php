@@ -173,7 +173,7 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="country_id" class="form-label">{{ __('Pays') }}</label>
-                                    <select id="country_id" class="form-select">
+                                    <select id="country_id" class="form-select" name="country_id">
                                         <option value="">{{ __('Sélectionner un pays') }}</option>
                                         @foreach ($countries as $country)
                                             <option value="{{ $country->id }}" {{ (int) $selectedCountryId === (int) $country->id ? 'selected' : '' }}>
@@ -186,15 +186,20 @@
 
                                 <div class="col-md-6 mb-3">
                                     <label for="division_id" class="form-label">{{ __('Division') }}</label>
-                                    <select name="division_id" id="division_id" class="form-select @error('division_id') is-invalid @enderror">
+                                    <select name="division_id" id="division_id" class="form-select @error('division_id') is-invalid @enderror" data-no-choices
+                                            data-divisions="{{ json_encode($divisions->filter(fn ($d) => $d->children_count === 0)->map(fn ($d) => ['id' => $d->id, 'country' => $d->country_id, 'name' => $d->active_translation?->name ?? $d->uuid])->values(), JSON_HEX_APOS | JSON_HEX_QUOT) }}">
                                         <option value="">{{ __('Sélectionner une division') }}</option>
-                                        @foreach ($divisions as $division)
-                                            <option value="{{ $division->id }}" data-country="{{ $division->country_id }}" data-has-children="{{ $division->children_count > 0 ? '1' : '0' }}" {{ (string) $selectedDivisionId === (string) $division->id ? 'selected' : '' }}>
-                                                {{ $division->active_translation?->name ?? $division->uuid }}
-                                            </option>
-                                        @endforeach
+                                        @if ($selectedCountryId)
+                                            @foreach ($divisions as $division)
+                                                @if ((int) $division->country_id === (int) $selectedCountryId && $division->children_count === 0)
+                                                    <option value="{{ $division->id }}" data-country="{{ $division->country_id }}" data-has-children="0" {{ (string) $selectedDivisionId === (string) $division->id ? 'selected' : '' }}>
+                                                        {{ $division->active_translation?->name ?? $division->uuid }}
+                                                    </option>
+                                                @endif
+                                            @endforeach
+                                        @endif
                                     </select>
-                                    @error('division_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    @error('division_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 </div>
 
                                 <div class="col-md-6 mb-3">

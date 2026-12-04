@@ -16,7 +16,7 @@
 
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h5 class="card-title mb-0">{{ __('Traductions supprimées') }}</h5>
-                <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid]) }}" class="btn btn-secondary btn-sm">
+                <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->uuid, 'slug' => $location->active_translation?->slug ?? 'null']) }}" class="btn btn-secondary btn-sm">
                     <i class="bx bx-arrow-back me-1"></i> {{ __('Retour à l\'emplacement') }}
                 </a>
             </div>
@@ -29,6 +29,7 @@
                                 <th scope="col">#</th>
                                 <th scope="col">{{ __('Langue') }}</th>
                                 <th scope="col">{{ __('Nom') }}</th>
+                                <th scope="col">{{ __('Slug') }}</th>
                                 <th scope="col">{{ __('Description') }}</th>
                                 <th scope="col">{{ __('Créé le') }}</th>
                                 <th scope="col">{{ __('Modifié le') }}</th>
@@ -46,6 +47,8 @@
                                     </td>
 
                                     <td class="fw-bold">{{ Str::limit($translation->name ?? '—', 50) }}</td>
+
+                                    <td><code>{{ $translation->slug ?? '—' }}</code></td>
 
                                     <td class="text-muted" style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                         {{ Str::limit($translation->description ?? '—', 100) }}
@@ -77,7 +80,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted py-5">
+                                    <td colspan="9" class="text-center text-muted py-5">
                                         <i class="bx bx-archive fs-3 d-block mb-2"></i>
                                         {{ __('Aucune traduction supprimée.') }}
                                     </td>

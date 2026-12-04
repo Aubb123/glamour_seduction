@@ -42,6 +42,9 @@ it('crée toutes les tables du schéma de base', function () {
         'product_warehouses', 'product_warehouse_translations',
         'product_warehouse_stocks',
         'product_warehouse_location_stocks',
+        'product_shops', 'product_shop_translations',
+        'product_shop_locations', 'product_shop_location_translations',
+        'product_shop_stocks',
     ];
 
     $actualTables = Schema::getTableListing(null, false);

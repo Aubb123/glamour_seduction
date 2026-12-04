@@ -23,6 +23,7 @@ return [
             'warning' => 'Tentative de consultation d\'un emplacement inexistant : :uuid',
             'error' => 'Erreur lors de la consultation de l\'emplacement : :uuid',
             'code_mismatch' => 'Le code de l\'emplacement ne correspond pas au code attendu.',
+            'slug_mismatch' => 'Le slug de l\'emplacement ne correspond pas au slug attendu.',
         ],
         'edit' => [
             'success' => 'Accès à la page de modification de l\'emplacement : :name',
@@ -94,12 +95,14 @@ return [
             'warning' => 'Tentative de consultation des audits d\'un emplacement inexistant : :uuid',
             'error' => 'Erreur lors de la consultation des audits de l\'emplacement : :uuid',
             'code_mismatch' => 'Le code de l\'emplacement ne correspond pas au code attendu.',
+            'slug_mismatch' => 'Le slug de l\'emplacement ne correspond pas au slug attendu.',
         ],
         'activity-logs' => [
             'success' => 'Consultation des journaux d\'activité de l\'emplacement : :name',
             'warning' => 'Tentative de consultation des journaux d\'activité d\'un emplacement inexistant : :uuid',
             'error' => 'Erreur lors de la consultation des journaux d\'activité de l\'emplacement : :uuid',
             'code_mismatch' => 'Le code de l\'emplacement ne correspond pas au code attendu.',
+            'slug_mismatch' => 'Le slug de l\'emplacement ne correspond pas au slug attendu.',
         ],
         'translations' => [
             'not_found' => 'Tentative d\'accès à une traduction d\'emplacement introuvable (UUID: :uuid).',

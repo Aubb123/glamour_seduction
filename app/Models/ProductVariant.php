@@ -63,11 +63,27 @@ class ProductVariant extends Model
     }
 
     /**
+     * Relation vers les soldes de stock globaux de cette variante (par boutique).
+     */
+    public function shopStocks(): HasMany
+    {
+        return $this->hasMany(ProductShopStock::class, 'product_variant_id');
+    }
+
+    /**
      * Relation vers les soldes de stock détaillés de cette variante (par emplacement).
      */
     public function locationStocks(): HasMany
     {
         return $this->hasMany(ProductWarehouseLocationStock::class, 'product_variant_id');
+    }
+
+    /**
+     * Relation vers les soldes de stock détaillés de cette variante (par emplacement de boutique).
+     */
+    public function shopLocationStocks(): HasMany
+    {
+        return $this->hasMany(ProductShopLocationStock::class, 'product_variant_id');
     }
 
     /**

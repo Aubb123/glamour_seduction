@@ -63,9 +63,9 @@ if (! function_exists('deleteOldCloudFiles')) {
 
 // Function assertTranslationUniqueness()
 if (! function_exists('assertTranslationUniqueness')) {
-    function assertTranslationUniqueness($entity, array $translations, string $entityLabel, string $backendLangPath, string $nameField = 'name', ?string $slugField = 'slug')
+    function assertTranslationUniqueness($entity, array $translations, string $entityLabel, string $backendLangPath, string $nameField = 'name', ?string $slugField = 'slug', ?\Closure $scope = null)
     {
-        return BackendHelper::assertTranslationUniqueness($entity, $translations, $entityLabel, $backendLangPath, $nameField, $slugField);
+        return BackendHelper::assertTranslationUniqueness($entity, $translations, $entityLabel, $backendLangPath, $nameField, $slugField, $scope);
     }
 }
 

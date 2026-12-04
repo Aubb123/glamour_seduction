@@ -95,6 +95,7 @@ class ProductWarehouseService
                 }
             }
 
+            // Un entrepôt par défaut ne peut pas être désactivé ni changer de type.
             if ($warehouse->is_default) {
 
                 // Si l'entrepôt est par défaut, il ne peut pas être désactivé ni changer de type.
@@ -111,6 +112,7 @@ class ProductWarehouseService
                 }
             }
 
+            // Un entrepôt ne peut devenir par défaut que s'il est de type "Storage" et actif.
             if (array_key_exists('is_default', $data)) {
 
                 // Si l'entrepôt n'est pas par défaut, il peut devenir par défaut si le type et le statut sont corrects.
@@ -219,6 +221,7 @@ class ProductWarehouseService
                 }
 
                 force_destroy_function($warehouse);
+                
             } else {
                 throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.not_trashed_forbidden"));
             }

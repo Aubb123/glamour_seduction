@@ -208,8 +208,7 @@ class ProductWarehouseController extends Controller
 
         try {
 
-            $warehouse->load(['translations' => fn ($query) => $query->whereNull('deleted_at')->with('lang')])
-                ->loadCount(['audits', 'activityLogs', 'locations']);
+            $warehouse->load(['translations' => fn ($query) => $query->whereNull('deleted_at')->with('lang')])->loadCount(['audits', 'activityLogs', 'locations']);
 
             $warehouseName = $warehouse->active_translation?->name ?? '';
 
@@ -311,9 +310,7 @@ class ProductWarehouseController extends Controller
 
             $this->logActivity(type: 'info', action: 'backend.product-warehouses.update', context: ['warehouse_uuid' => $productWarehouse->uuid, 'changes' => $changes], message: null, activity: __("{$this->backendLangPath}.update.success", ['name' => $warehouseName]), is_success: true, loggable: $productWarehouse);
 
-            return redirect()
-                ->route('backend.product-warehouses.show', ['productWarehouse' => $productWarehouse->uuid, 'slug' => $productWarehouse->active_translation?->slug ?? 'null'])
-                ->with('success', __("{$this->backendLangPath}.update.flash_success", ['name' => $warehouseName]));
+            return redirect()->route('backend.product-warehouses.show', ['productWarehouse' => $productWarehouse->uuid, 'slug' => $productWarehouse->active_translation?->slug ?? 'null'])->with('success', __("{$this->backendLangPath}.update.flash_success", ['name' => $warehouseName]));
 
         } catch (\InvalidArgumentException $e) {
 

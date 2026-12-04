@@ -70,7 +70,7 @@
                                     <div class="col-4 text-muted fw-semibold">{{ __('Emplacement parent') }}</div>
                                     <div class="col-8">
                                         @if ($location->parent)
-                                            <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->parent->uuid]) }}"
+                                            <a href="{{ route('backend.product-warehouse-locations.show', ['productWarehouseLocation' => $location->parent->uuid, 'slug' => $location->parent->active_translation?->slug ?? 'null']) }}"
                                                class="badge badge-soft-info text-decoration-none">
                                                 {{ $location->parent->code }} — {{ $location->parent->active_translation?->name ?? __('Sans nom') }}
                                             </a>
@@ -181,6 +181,11 @@
                                                 <div class="col-9 fw-bold">{{ $translation?->name ?? '—' }}</div>
                                             </div>
                                             <hr class="my-2">
+                                            <div class="row mb-3 align-items-center">
+                                                <div class="col-2 text-muted fw-semibold">{{ __('Slug') }}</div>
+                                                <div class="col-9"><code>{{ $translation?->slug ?? '—' }}</code></div>
+                                            </div>
+                                            <hr class="my-2">
                                             <div class="row mb-3 align-items-start">
                                                 <div class="col-2 text-muted fw-semibold">{{ __('Description') }}</div>
                                                 <div class="col-9">
@@ -197,7 +202,7 @@
                                                 <div class="col-2 text-muted fw-semibold">{{ __('Actions') }}</div>
                                                 <div class="col-9">
                                                     @if($translation && ! $translation->trashed())
-                                                        <form action="{{ route('backend.product-warehouse-location-translations.destroy', ['productWarehouseLocationTranslation' => $translation->uuid]) }}" method="POST" id="delete-form-{{ $translation->uuid }}" class="d-inline">
+                                                        <form action="{{ route('backend.product-warehouse-location-translations.destroy', ['translation' => $translation->uuid]) }}" method="POST" id="delete-form-{{ $translation->uuid }}" class="d-inline">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="button" class="btn btn-sm btn-soft-danger" onclick="confirmAction('delete-form-{{ $translation->uuid }}', '{{ __('Supprimer cette traduction ?') }}', 'Supprimer', 'warning')">

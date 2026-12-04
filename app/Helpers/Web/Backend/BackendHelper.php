@@ -133,10 +133,13 @@ class BackendHelper
      * @param  string|null  $slugField  Colonne du slug ('slug') ou null si la table n'en a pas
      * @param  string  $article  Article indéfini devant ":entity" ("un" / "une")
      * @param  string  $demonstrative  Démonstratif devant ":entity" ("ce" / "cet" / "cette")
+     * @param  \Closure|null  $scope  Périmètre additionnel (ex: scope par entrepôt) recevant le
+     *                                  query builder de la recherche de conflit, afin de limiter
+     *                                  l'unicité à un sous-ensemble (par ex. un même entrepôt).
      *
      * @throws \InvalidArgumentException
      */
-    public static function assertTranslationUniqueness($entity, array $translations, string $entityLabel, string $backendLangPath, string $nameField = 'name', ?string $slugField = 'slug'): void
+    public static function assertTranslationUniqueness($entity, array $translations, string $entityLabel, string $backendLangPath, string $nameField = 'name', ?string $slugField = 'slug', ?\Closure $scope = null): void
     {
         $translationModel = $entity->getTranslationModelName(); // Récupère le nom du modèle de traduction associé à l'entité Ex: App\Models\GeoCountryTranslation, App\Models\BlogPostTranslation, App\Models\GalleryTranslation, ...
         $foreignKey = $entity->getTranslationForeignKey(); // Récupère le nom de la clé étrangère dans le modèle de traduction Ex: 'country_id', 'post_id', 'gallery_id', ...
@@ -155,6 +158,7 @@ class BackendHelper
             $conflictingTranslation = $translationModel::withTrashed()
                 ->where('lang_id', $langId)
                 ->where($foreignKey, '!=', $entity->id)
+                ->when($scope !== null, fn ($query) => $scope($query))
                 ->where(function ($query) use ($translation, $nameField, $slugField, $newSlug) {
                     $query->where($nameField, $translation[$nameField]);
 
@@ -581,11 +585,21 @@ class BackendHelper
                             ['label' => "Valeurs d'attributs", 'route' => 'backend.product-attribute-values.index', 'patterns' => ['backend.product-attribute-values.*', 'backend.product-attribute-value-translations.*']],
                             ['label' => 'Produits', 'route' => 'backend.products.index', 'patterns' => ['backend.products.*', 'backend.product-translations.*']],
                             ['label' => 'Variantes', 'route' => 'backend.product-variants.index', 'patterns' => ['backend.product-variants.*']],
+                            ['label' => 'Boutiques', 'route' => 'backend.product-shops.index', 'patterns' => ['backend.product-shops.*', 'backend.product-shop-translations.*']],
+                            ['label' => 'Emplacements', 'route' => 'backend.product-shop-locations.index', 'patterns' => ['backend.product-shop-locations.*', 'backend.product-shop-location-translations.*']],
+                            ['label' => 'Stocks par boutique', 'route' => 'backend.product-shop-stocks.index', 'patterns' => ['backend.product-shop-stocks.*']],
+                            ['label' => 'Stocks par emplacement', 'route' => 'backend.product-shop-location-stocks.index', 'patterns' => ['backend.product-shop-location-stocks.*']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Entrepôt',
+                        'icon' => 'ti ti-building-warehouse',
+                        'children' => [
                             ['label' => 'Entrepôts', 'route' => 'backend.product-warehouses.index', 'patterns' => ['backend.product-warehouses.*', 'backend.product-warehouse-translations.*']],
                             ['label' => 'Emplacements', 'route' => 'backend.product-warehouse-locations.index', 'patterns' => ['backend.product-warehouse-locations.*', 'backend.product-warehouse-location-translations.*']],
                             ['label' => 'Stocks par entrepôt', 'route' => 'backend.product-warehouse-stocks.index', 'patterns' => ['backend.product-warehouse-stocks.*']],
                             ['label' => 'Stocks par emplacement', 'route' => 'backend.product-warehouse-location-stocks.index', 'patterns' => ['backend.product-warehouse-location-stocks.*']],
-
+                            ['label' => 'Mouvements de stock', 'route' => 'backend.product-stock-movements.index', 'patterns' => ['backend.product-stock-movements.*']],
                         ],
                     ],
                     [
@@ -737,6 +751,12 @@ class BackendHelper
                 'icon' => 'ti ti-building-warehouse',
                 'route' => 'backend.product-warehouses.create',
                 'permission' => 'product-warehouses.create',
+            ],
+            [
+                'label' => __('Boutique'),
+                'icon' => 'ti ti-building-store',
+                'route' => 'backend.product-shops.create',
+                'permission' => 'product-shops.create',
             ],
             [
                 'label' => __('Emplacement'),

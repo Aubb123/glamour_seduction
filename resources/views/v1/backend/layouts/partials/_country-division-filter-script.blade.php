@@ -1,43 +1,81 @@
 <script>
     /**
-     * Filtre les divisions de dernier niveau (celles qui n'ont aucun enfant)
-     * en fonction du pays sélectionné.
+     * Filtre les divisions en fonction du pays sélectionné.
      *
-     * Le pays est choisi par l'utilisateur ; seules les divisions dont
-     * `data-has-children` vaut « 0 » et dont `data-country` correspond au pays
-     * sont affichées. Aucun filtre n'est appliqué côté serveur.
+     * - Au chargement : aucune division affichée tant qu'aucun pays n'est choisi.
+     * - Au changement de pays : affiche uniquement les divisions de dernier niveau.
+     *
+     * Le <select> division est exclu de custom.js (attribut data-no-choices) :
+     * c'est donc ce script qui gère lui-même l'unique instance Choices.js, en la
+     * détruisant puis en la recréant à chaque reconstruction (recherche conservée).
      */
-    (function () {
-        const countrySelect  = document.getElementById('{{ $countryId ?? 'country_id' }}');
-        const divisionSelect = document.getElementById('{{ $divisionId ?? 'division_id' }}');
+    document.addEventListener('DOMContentLoaded', function () {
+        var countrySelect  = document.getElementById('country_id');
+        var divisionSelect = document.getElementById('division_id');
         if (!countrySelect || !divisionSelect) return;
 
-        const options = Array.from(divisionSelect.querySelectorAll('option[data-country]'));
-
-        function isLastLevel(option) {
-            return option.dataset.hasChildren !== '1';
+        var divisions = [];
+        try {
+            divisions = JSON.parse(divisionSelect.getAttribute('data-divisions') || '[]');
+        } catch (e) {
+            divisions = [];
         }
 
-        function filterDivisions() {
-            const countryId = countrySelect.value;
-            let firstVisible = null;
+        var choicesInstance = null;
 
-            options.forEach(function (option) {
-                const match = countryId !== '' && option.dataset.country === countryId && isLastLevel(option);
-                option.hidden = !match;
-                option.disabled = !match;
-                if (match && firstVisible === null) firstVisible = option.value;
-            });
+        // Mémorise la division pré-sélectionnée par le serveur (vue edit).
+        var preselectedDivisionId = divisionSelect.value || '';
 
-            // Conserve la sélection courante si elle reste visible, sinon bascule
-            // sur la première division du pays (ou vide si le pays n'a pas de division).
-            const current = options.find(function (option) { return option.value === divisionSelect.value; });
-            if (!current || current.hidden) {
-                divisionSelect.value = firstVisible !== null ? firstVisible : '';
+        function destroyChoices() {
+            if (choicesInstance) {
+                try { choicesInstance.destroy(); } catch (e) {}
+                choicesInstance = null;
             }
         }
 
-        countrySelect.addEventListener('change', filterDivisions);
-        filterDivisions();
-    })();
+        function rebuildDivisions() {
+            var countryId = countrySelect.value;
+
+            // Détruit l'instance Choices existante (nettoie son wrapper DOM).
+            destroyChoices();
+
+            // Reconstruit le <select> natif.
+            divisionSelect.innerHTML = '';
+
+            var placeholderOption = document.createElement('option');
+            placeholderOption.value = '';
+            placeholderOption.textContent = 'Sélectionner une division';
+            divisionSelect.appendChild(placeholderOption);
+
+            if (countryId !== '') {
+                divisions.forEach(function (division) {
+                    if (String(division.country) === String(countryId)) {
+                        var option = document.createElement('option');
+                        option.value = division.id;
+                        option.textContent = division.name;
+                        // Restaure la présélection si elle appartient à ce pays.
+                        if (String(division.id) === String(preselectedDivisionId)) {
+                            option.selected = true;
+                        }
+                        divisionSelect.appendChild(option);
+                    }
+                });
+            }
+
+            // (Re)initialise Choices.js avec la nouvelle liste (recherche active).
+            if (typeof Choices !== 'undefined') {
+                choicesInstance = new Choices(divisionSelect, {
+                    searchEnabled: true,
+                    searchPlaceholderValue: 'Rechercher une option…',
+                    noResultsText: 'Aucune option trouvée',
+                    itemSelectText: 'Sélectionner',
+                    shouldSort: false,
+                    removeItemButton: divisionSelect.multiple,
+                });
+            }
+        }
+
+        countrySelect.addEventListener('change', rebuildDivisions);
+        rebuildDivisions();
+    });
 </script>

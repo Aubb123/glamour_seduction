@@ -15,6 +15,9 @@ class ProductWarehouseLocationService
     // Chemin de base pour les traductions (centralisé)
     protected string $backendLangPath = 'v1/backend/views/pages/products/warehouse-locations/messages/warehouse-locations-messages-service.warehouseLocations';
 
+    // Chemin des messages génériques du backend helper (factorisés pour toutes les entités traduisibles)
+    protected string $backendHelperLangPath = 'v1/backend/others/helpers/backend-helper-messages';
+
     // ─────────────────────────────────────────────
     // STORE
     // ─────────────────────────────────────────────
@@ -188,8 +191,20 @@ class ProductWarehouseLocationService
             ->whereNotIn('lang_id', $submittedLangIds)
             ->forceDelete();
 
-        // Unicité du nom par entrepôt et par langue (corbeille incluse)
-        $this->assertTranslationsUniqueInWarehouse($location, $translations);
+        // Validation générique factorisée (BackendHelper) :
+        //  - conflit nom/slug avec une autre entité (active ou en corbeille) dans la même langue ;
+        //  - conflit avec la propre traduction de l'entité, placée en corbeille.
+        // NB : le nom/slug d'un emplacement n'a besoin d'être unique qu'au sein d'un même
+        // entrepôt (deux entrepôts peuvent avoir une « Zone A »), d'où le scope warehouse_id.
+        assertTranslationUniqueness(
+            $location,
+            $translations,
+            __('v1/backend/others/helpers/backend-helper-messages.entityLabels.warehouseLocation'),
+            $this->backendHelperLangPath,
+            'name',
+            'slug',
+            fn ($query) => $query->whereHas('location', fn ($query) => $query->withTrashed()->where('warehouse_id', $location->warehouse_id))
+        );
 
         foreach ($translations as $translation) {
 
@@ -220,39 +235,6 @@ class ProductWarehouseLocationService
                     'name' => $translation['name'],
                     'description' => $translation['description'],
                 ]);
-            }
-        }
-    }
-
-    /**
-     * Vérifie qu'aucun nom soumis n'entre en conflit avec une traduction existante
-     * (corbeille incluse) du MÊME entrepôt et de la MÊME langue, à l'exclusion
-     * de l'emplacement courant.
-     *
-     * NB : BackendHelper::assertTranslationUniqueness ne peut pas filtrer par entrepôt
-     * (la table de traduction ne porte pas warehouse_id) — requête dédiée volontaire.
-     */
-    private function assertTranslationsUniqueInWarehouse(ProductWarehouseLocation $location, array $translations): void
-    {
-        foreach ($translations as $translation) {
-
-            $name = trim((string) ($translation['name'] ?? ''));
-
-            if ($name === '') {
-                continue;
-            }
-
-            $exists = ProductWarehouseLocationTranslation::withTrashed()
-                ->where('lang_id', $translation['lang_id'])
-                ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
-                ->whereHas('location', fn ($query) => $query->withTrashed()->where('warehouse_id', $location->warehouse_id))
-                ->where('location_id', '!=', $location->id)
-                ->exists();
-
-            if ($exists) {
-                throw new \InvalidArgumentException(
-                    __("{$this->backendLangPath}.translations.name.unique_in_warehouse", ['name' => $name])
-                );
             }
         }
     }
