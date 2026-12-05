@@ -62,6 +62,8 @@ class PermissionSeeder extends Seeder
         'product-variants' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Variantes de produits (module Boutique)
         'product-warehouses' => ['toggle_visibility', 'audits', 'activity_logs'], // Entrepôts de produits (module Boutique)
         'product-warehouse-translations' => [], // Traductions des entrepôts de produits
+        'product-suppliers' => ['toggle_visibility', 'audits', 'activity_logs'], // Fournisseurs de produits (module Boutique)
+        'product-supplier-documents' => ['verify', 'audits', 'activity_logs'], // Documents des fournisseurs (module Boutique)
         'product-shops' => ['toggle_visibility', 'audits', 'activity_logs'], // Boutiques (module Boutique)
         'product-shop-translations' => [], // Traductions des boutiques
         'product-shop-locations' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Emplacements de boutique (module Boutique)
@@ -221,6 +223,22 @@ class PermissionSeeder extends Seeder
             'product-warehouses.edit',
             'product-warehouses.update',
             // product-warehouse-translations (index, create, store, show, edit, update)
+
+            // product-suppliers
+            'product-suppliers.index',
+            'product-suppliers.show',
+            'product-suppliers.create',
+            'product-suppliers.store',
+            'product-suppliers.edit',
+            'product-suppliers.update',
+
+            // product-supplier-documents
+            'product-supplier-documents.index',
+            'product-supplier-documents.show',
+            'product-supplier-documents.create',
+            'product-supplier-documents.store',
+            'product-supplier-documents.edit',
+            'product-supplier-documents.update',
 
             // product-shops
             'product-shops.index',

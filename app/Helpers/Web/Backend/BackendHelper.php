@@ -134,8 +134,8 @@ class BackendHelper
      * @param  string  $article  Article indéfini devant ":entity" ("un" / "une")
      * @param  string  $demonstrative  Démonstratif devant ":entity" ("ce" / "cet" / "cette")
      * @param  \Closure|null  $scope  Périmètre additionnel (ex: scope par entrepôt) recevant le
-     *                                  query builder de la recherche de conflit, afin de limiter
-     *                                  l'unicité à un sous-ensemble (par ex. un même entrepôt).
+     *                                query builder de la recherche de conflit, afin de limiter
+     *                                l'unicité à un sous-ensemble (par ex. un même entrepôt).
      *
      * @throws \InvalidArgumentException
      */
@@ -600,6 +600,14 @@ class BackendHelper
                             ['label' => 'Stocks par entrepôt', 'route' => 'backend.product-warehouse-stocks.index', 'patterns' => ['backend.product-warehouse-stocks.*']],
                             ['label' => 'Stocks par emplacement', 'route' => 'backend.product-warehouse-location-stocks.index', 'patterns' => ['backend.product-warehouse-location-stocks.*']],
                             ['label' => 'Mouvements de stock', 'route' => 'backend.product-stock-movements.index', 'patterns' => ['backend.product-stock-movements.*']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Fournisseurs',
+                        'icon' => 'ti ti-truck-delivery',
+                        'children' => [
+                            ['label' => 'Fournisseurs', 'route' => 'backend.product-suppliers.index', 'patterns' => ['backend.product-suppliers.*']],
+                            ['label' => 'Documents fournisseurs', 'route' => 'backend.product-supplier-documents.index', 'patterns' => ['backend.product-supplier-documents.index']],
                         ],
                     ],
                     [

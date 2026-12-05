@@ -33,6 +33,7 @@ return [
             'glamour_seduction/others/all/products/products/images',
             'glamour_seduction/others/all/products/products/videos',
             'glamour_seduction/others/all/products/variants/images',
+            'glamour_seduction/others/all/products/suppliers/documents',
         ],
     ],
     'folders' => [
@@ -51,5 +52,6 @@ return [
         ['folder_name' => 'images', 'path' => 'glamour_seduction/others/all/products/products', 'entity_table' => 'products', 'content_type' => ['png', 'jpg', 'webp', 'jpeg', 'gif']],
         ['folder_name' => 'videos', 'path' => 'glamour_seduction/others/all/products/products', 'entity_table' => 'products', 'content_type' => ['mp4', 'mov', 'webm']],
         ['folder_name' => 'images', 'path' => 'glamour_seduction/others/all/products/variants', 'entity_table' => 'product_variants', 'content_type' => ['png', 'jpg', 'webp', 'jpeg', 'gif']],
+        ['folder_name' => 'documents', 'path' => 'glamour_seduction/others/all/products/suppliers', 'entity_table' => 'product_supplier_documents', 'content_type' => ['pdf', 'jpg', 'jpeg', 'png', 'webp']],
     ],
 ];

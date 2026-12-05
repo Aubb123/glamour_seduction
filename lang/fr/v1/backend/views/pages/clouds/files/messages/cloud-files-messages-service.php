@@ -15,7 +15,7 @@ return [
             'not_trashed_forbidden' => "Le fichier sélectionné n'est pas dans la corbeille et ne peut pas être restauré.",
         ],
         'force_destroy' => [
-            'fileable_not_found' => "La suppression définitive du fichier cloud n'est possible que depuis le modèle/entité auquel il est lié (fileable).",
+            'fileable_not_found' => "Le modèle ou l'entité lié au fichier cloud est introuvable.",
             'processing_forbidden' => 'Le fichier sélectionné est actuellement en cours de traitement et ne peut pas être supprimé définitivement.',
             'no_delete_forbidden' => 'Impossible de supprimer le fichier sélectionné car il est lié à un modèle (fileable).',
             'not_trashed_forbidden' => "Le fichier sélectionné n'est pas dans la corbeille et ne peut pas être supprimé définitivement.",

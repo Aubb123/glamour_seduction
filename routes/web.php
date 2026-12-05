@@ -53,6 +53,8 @@ use App\Http\Controllers\V1\ProductShopTranslationController as V1ProductShopTra
 use App\Http\Controllers\V1\ProductStockMovementController as V1ProductStockMovementController;
 use App\Http\Controllers\V1\ProductTagController as V1ProductTagController;
 use App\Http\Controllers\V1\ProductTagTranslationController as V1ProductTagTranslationController;
+use App\Http\Controllers\V1\ProductSupplierController as V1ProductSupplierController;
+use App\Http\Controllers\V1\ProductSupplierDocumentController as V1ProductSupplierDocumentController;
 use App\Http\Controllers\V1\ProductTranslationController as V1ProductTranslationController;
 use App\Http\Controllers\V1\ProductVariantController as V1ProductVariantController;
 use App\Http\Controllers\V1\ProductWarehouseController as V1ProductWarehouseController;
@@ -542,6 +544,41 @@ if ($version && $version->code === 'v1') {
             Route::get('/backend/product-warehouse-translations/trashed/{productWarehouse}', 'backend_product_warehouse_translations_trashed')->middleware(['permission:product-warehouse-translations.trashed'])->name('backend.product-warehouse-translations.trashed')->withTrashed();
             Route::patch('/backend/product-warehouse-translations/restore/{uuid}', 'backend_product_warehouse_translations_restore')->middleware(['permission:product-warehouse-translations.restore'])->name('backend.product-warehouse-translations.restore');
             Route::delete('/backend/product-warehouse-translations/force-destroy/{uuid}', 'backend_product_warehouse_translations_force_destroy')->middleware(['permission:product-warehouse-translations.force_destroy'])->name('backend.product-warehouse-translations.force_destroy');
+        });
+
+        // Routes pour : Gestion des Fournisseurs (module Boutique)
+        Route::controller(V1ProductSupplierController::class)->group(function () {
+            Route::get('/backend/product-suppliers/index', 'backend_product_suppliers_index')->middleware(['permission:product-suppliers.index'])->name('backend.product-suppliers.index');
+            Route::get('/backend/product-suppliers/create', 'backend_product_suppliers_create')->middleware(['permission:product-suppliers.create'])->name('backend.product-suppliers.create');
+            Route::post('/backend/product-suppliers/store', 'backend_product_suppliers_store')->middleware(['permission:product-suppliers.store'])->name('backend.product-suppliers.store');
+            Route::get('/backend/product-suppliers/show/{productSupplier}', 'backend_product_suppliers_show')->middleware(['permission:product-suppliers.show'])->name('backend.product-suppliers.show');
+            Route::get('/backend/product-suppliers/audits/{productSupplier}', 'backend_product_suppliers_audits')->middleware(['permission:product-suppliers.audits'])->name('backend.product-suppliers.audits');
+            Route::get('/backend/product-suppliers/activity-logs/{productSupplier}', 'backend_product_suppliers_activity_logs')->middleware(['permission:product-suppliers.activity_logs'])->name('backend.product-suppliers.activity-logs');
+            Route::get('/backend/product-suppliers/edit/{productSupplier}', 'backend_product_suppliers_edit')->middleware(['permission:product-suppliers.edit'])->name('backend.product-suppliers.edit');
+            Route::put('/backend/product-suppliers/update/{productSupplier}', 'backend_product_suppliers_update')->middleware(['permission:product-suppliers.update'])->name('backend.product-suppliers.update');
+            Route::patch('/backend/product-suppliers/change-status/{productSupplier}', 'backend_product_suppliers_change_status')->middleware(['permission:product-suppliers.toggle_visibility'])->name('backend.product-suppliers.change_status');
+            Route::delete('/backend/product-suppliers/destroy/{productSupplier}', 'backend_product_suppliers_destroy')->middleware(['permission:product-suppliers.destroy'])->name('backend.product-suppliers.destroy');
+            Route::get('/backend/product-suppliers/trashed', 'backend_product_suppliers_trashed')->middleware(['permission:product-suppliers.trashed'])->name('backend.product-suppliers.trashed');
+            Route::patch('/backend/product-suppliers/restore/{uuid}', 'backend_product_suppliers_restore')->middleware(['permission:product-suppliers.restore'])->name('backend.product-suppliers.restore');
+            Route::delete('/backend/product-suppliers/force-destroy/{uuid}', 'backend_product_suppliers_force_destroy')->middleware(['permission:product-suppliers.force_destroy'])->name('backend.product-suppliers.force_destroy');
+        });
+
+        // Routes pour : Gestion des Documents des Fournisseurs (module Boutique)
+        Route::controller(V1ProductSupplierDocumentController::class)->group(function () {
+            Route::get('/backend/product-supplier-documents', 'backend_supplier_documents_index')->middleware(['permission:product-supplier-documents.index'])->name('backend.product-supplier-documents.index');
+            Route::get('/backend/product-supplier-documents/create', 'backend_supplier_documents_create')->middleware(['permission:product-supplier-documents.create'])->name('backend.product-supplier-documents.create');
+            Route::post('/backend/product-supplier-documents/store', 'backend_supplier_documents_store')->middleware(['permission:product-supplier-documents.store'])->name('backend.product-supplier-documents.store');
+            Route::get('/backend/product-supplier-documents/trashed', 'backend_supplier_documents_trashed')->middleware(['permission:product-supplier-documents.trashed'])->name('backend.product-supplier-documents.trashed');
+            Route::patch('/backend/product-supplier-documents/restore/{uuid}', 'backend_supplier_documents_restore')->middleware(['permission:product-supplier-documents.restore'])->name('backend.product-supplier-documents.restore');
+            Route::delete('/backend/product-supplier-documents/force-destroy/{uuid}', 'backend_supplier_documents_force_destroy')->middleware(['permission:product-supplier-documents.force_destroy'])->name('backend.product-supplier-documents.force_destroy');
+            Route::get('/backend/product-supplier-documents/show/{productSupplierDocument}', 'backend_supplier_documents_show')->middleware(['permission:product-supplier-documents.show'])->name('backend.product-supplier-documents.show');
+            Route::get('/backend/product-supplier-documents/edit/{productSupplierDocument}', 'backend_supplier_documents_edit')->middleware(['permission:product-supplier-documents.edit'])->name('backend.product-supplier-documents.edit');
+            Route::put('/backend/product-supplier-documents/update/{productSupplierDocument}', 'backend_supplier_documents_update')->middleware(['permission:product-supplier-documents.update'])->name('backend.product-supplier-documents.update');
+            Route::patch('/backend/product-supplier-documents/verify/{productSupplierDocument}', 'backend_supplier_documents_verify')->middleware(['permission:product-supplier-documents.verify'])->name('backend.product-supplier-documents.verify');
+            Route::delete('/backend/product-supplier-documents/destroy/{productSupplierDocument}', 'backend_supplier_documents_destroy')->middleware(['permission:product-supplier-documents.destroy'])->name('backend.product-supplier-documents.destroy');
+            Route::delete('/backend/product-supplier-documents/destroy-file/{productSupplierDocument}/{cloudFile}', 'backend_supplier_documents_destroy_file')->middleware(['permission:product-supplier-documents.update'])->name('backend.product-supplier-documents.destroy_file');
+            Route::get('/backend/product-supplier-documents/audits/{productSupplierDocument}', 'backend_supplier_documents_audits')->middleware(['permission:product-supplier-documents.audits'])->name('backend.product-supplier-documents.audits');
+            Route::get('/backend/product-supplier-documents/activity-logs/{productSupplierDocument}', 'backend_supplier_documents_activity_logs')->middleware(['permission:product-supplier-documents.activity_logs'])->name('backend.product-supplier-documents.activity-logs');
         });
 
         // Routes pour : Gestion des Boutiques (module Boutique)

@@ -107,21 +107,36 @@ class CloudFileService
     public function backend_cloud_files_force_destroy(CloudFile $cloudFile): void
     {
         DB::transaction(function () use ($cloudFile) {
+
+            // Vérifie si le fichier cloud est lié à un modèle (fileable) et si ce modèle est supprimé.
             $fileable = $cloudFile->fileable()->withTrashed()->first();
-            if ($fileable && $fileable->trashed()) {
-                throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.fileable_not_found"));
-            }
+
+            // // Si le modèle lié n'existe pas ou est supprimé, on ne peut pas forcer la suppression du fichier cloud.
+            // if ($fileable && $fileable->trashed()) {
+            //     throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy."));
+            // }
+
+            // Vérifie si le fichier cloud est en cours de traitement (Processing) ou s'il est lié à un modèle (fileable).
             if ($cloudFile->sync_status === CloudFileStatus::Processing) {
                 throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.processing_forbidden"));
             }
-            if ($cloudFile->fileable) {
-                throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.no_delete_forbidden"));
+
+            // // Si le fichier cloud est lié à un modèle (fileable), on ne peut pas le supprimer.
+            // if ($cloudFile->fileable) {
+            //     throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.no_delete_forbidden"));
+            // }
+
+            if (! $fileable) {
+                throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.fileable_not_found"));
             }
+
+            // Si le fichier cloud est supprimé (trashed), on peut forcer sa suppression.
             if ($cloudFile->trashed()) {
                 force_destroy_function($cloudFile);
             } else {
                 throw new \InvalidArgumentException(__("{$this->backendLangPath}.force_destroy.not_trashed_forbidden"));
             }
+
         });
     }
 

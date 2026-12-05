@@ -295,6 +295,20 @@ class SettingSeeder extends Seeder
                     ['lang_code' => 'en', 'name' => 'Maximum shop notes length (characters)', 'value' => null, 'description' => 'Maximum number of characters allowed for the internal notes of a shop.'],
                 ],
             ],
+            // Longueur maximale des notes internes d'un fournisseur
+            [
+                'group' => 'products',
+                'key' => 'max_product_supplier_notes_length',
+                'value' => 2000,
+                'type' => 'integer',
+                'is_public' => false,
+                'is_translatable' => false,
+                'is_editable' => true,
+                'translations' => [
+                    ['lang_code' => 'fr', 'name' => 'Longueur maximale des notes de fournisseur (caractères)', 'value' => null, 'description' => "Nombre maximum de caractères autorisé pour les notes internes d'un fournisseur."],
+                    ['lang_code' => 'en', 'name' => 'Maximum supplier notes length (characters)', 'value' => null, 'description' => 'Maximum number of characters allowed for the internal notes of a supplier.'],
+                ],
+            ],
             // Profondeur maximale de remontée de la chaîne des parents d'un emplacement
             [
                 'group' => 'products',
@@ -398,6 +412,20 @@ class SettingSeeder extends Seeder
                 'translations' => [
                     ['lang_code' => 'fr', 'name' => "Nombre minimum d'images par produit", 'value' => null, 'description' => "Nombre minimum d'images qu'un produit doit conserver (suppression de la dernière image refusée)."],
                     ['lang_code' => 'en', 'name' => 'Minimum images per product', 'value' => null, 'description' => 'Minimum number of images a product must keep (deleting the last image is refused).'],
+                ],
+            ],
+            // Nombre maximum de fichiers par document de fournisseur
+            [
+                'group' => 'products',
+                'key' => 'max_supplier_document_files',
+                'value' => 10,
+                'type' => 'integer',
+                'is_public' => false,
+                'is_translatable' => false,
+                'is_editable' => true,
+                'translations' => [
+                    ['lang_code' => 'fr', 'name' => 'Nombre maximum de fichiers par document de fournisseur', 'value' => null, 'description' => "Nombre maximum de fichiers (recto, verso, pages…) qu'un document de fournisseur peut contenir."],
+                    ['lang_code' => 'en', 'name' => 'Maximum files per supplier document', 'value' => null, 'description' => 'Maximum number of files (front, back, pages…) a supplier document can contain.'],
                 ],
             ],
             // Nombre maximum d'images par variante de produit

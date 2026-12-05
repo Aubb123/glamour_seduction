@@ -73,6 +73,9 @@ class DatabaseSeeder extends Seeder
             ProductWarehouseSeeder::class,
             ProductWarehouseTranslationSeeder::class,
 
+            ProductSupplierSeeder::class,
+            ProductSupplierDocumentSeeder::class,
+
             ProductWarehouseLocationSeeder::class,
             ProductWarehouseLocationTranslationSeeder::class,
 
