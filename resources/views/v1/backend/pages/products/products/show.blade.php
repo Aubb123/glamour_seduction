@@ -35,6 +35,14 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab_suppliers">
+                        <i class="bx bx-building-house me-1"></i> {{ __('Fournisseurs') }}
+                        @if($product->suppliers->isNotEmpty())
+                            <span class="badge bg-primary ms-1">{{ $product->suppliers->count() }}</span>
+                        @endif
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" data-bs-toggle="tab" href="#tab_meta">
                         <i class="bx bx-time-five me-1"></i> {{ __('Métadonnées') }}
                     </a>
@@ -300,6 +308,38 @@
 
                 <!-- Multimédias -->
                 @include('v1.backend.layouts.partials._tab-multimedia', ['entity' => $product, 'entityLabel' => 'produit'])
+
+                <!-- Fournisseurs -->
+                <div class="tab-pane fade" id="tab_suppliers">
+                    <div class="card border">
+                        <div class="card-header bg-light py-2">
+                            <h6 class="mb-0 fw-bold">
+                                <i class="bx bx-building-house me-2 text-primary"></i>{{ __('Fournisseurs du produit') }}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @forelse ($product->suppliers as $supplier)
+                                <div class="d-flex align-items-center justify-content-between border-bottom py-2 gap-2">
+                                    <div>
+                                        <a href="{{ route('backend.product-suppliers.show', ['productSupplier' => $supplier->uuid]) }}"
+                                           class="fw-semibold text-decoration-none">
+                                            {{ $supplier->display_name }}
+                                        </a>
+                                        <small class="text-muted d-block"><code>{{ $supplier->code }}</code></small>
+                                    </div>
+                                    <div class="text-end flex-shrink-0">
+                                        <small class="text-muted d-block">{{ __('Prix minimum d\'achat') }}</small>
+                                        <span class="fw-bold">
+                                            {{ $supplier->pivot->min_price !== null ? displayPrice((float) $supplier->pivot->min_price, $product->currency) : '—' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-muted mb-0">{{ __('Aucun fournisseur lié à ce produit.') }}</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Métadonnées -->
                 <div class="tab-pane fade" id="tab_meta">

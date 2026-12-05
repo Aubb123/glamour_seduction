@@ -3,13 +3,18 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Enums\Products\Suppliers\ProductSupplierStatus;
+use App\Enums\Products\Suppliers\ProductSupplierType;
 use App\Models\Currency;
+use App\Models\GeoDivision;
 use App\Models\Lang;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
+use App\Models\ProductSupplier;
 use App\Models\ProductTag;
 use App\Models\ProductTranslation;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class ProductSeeder extends Seeder
@@ -32,6 +37,18 @@ class ProductSeeder extends Seeder
         Product::whereNull('currency_id')->update(['currency_id' => $defaultCurrency->id]);
 
         $this->command->info('ProductSeeder : devise par défaut associée à tous les produits existants.');
+
+        // ── Dépendances des fournisseurs : division de rattachement + utilisateur créateur ──
+        $division = GeoDivision::first();
+        $user = User::first();
+
+        $suppliersByCode = [];
+
+        if ($division && $user) {
+            $suppliersByCode = $this->seedSuppliers($defaultCurrency, $division, $user);
+        } else {
+            $this->command->warn('ProductSeeder : division ou utilisateur manquant, les fournisseurs ne seront pas seedés.');
+        }
 
         // ── Idempotence : skip si le produit de référence existe déjà ──
         $existingFrTranslation = ProductTranslation::where('name', 'Vibromasseur Magic')->first();
@@ -114,6 +131,15 @@ class ProductSeeder extends Seeder
             ],
         ];
 
+        // ── Fournisseurs à lier aux produits (prix mini d'achat par fournisseur, dans la devise du produit) ──
+        $links = [
+            'Vibromasseur Magic'      => ['SUP-001' => 120.00, 'SUP-002' => 135.00],
+            'Bague de massage'        => ['SUP-001' => 70.00],
+            'Coffret Luxe Découverte' => ['SUP-002' => 180.00, 'SUP-003' => 165.00],
+        ];
+
+        $createdProducts = [];
+
         foreach ($products as $data) {
 
             $translations = $data['translations'];
@@ -149,6 +175,119 @@ class ProductSeeder extends Seeder
             if (! empty($tags)) {
                 $product->tags()->attach($tags);
             }
+
+            // Mémorise le produit par son nom FR (pour le liaisonnement des fournisseurs)
+            foreach ($translations as $translation) {
+                if ($translation['lang_code'] === 'fr') {
+                    $createdProducts[$translation['name']] = $product;
+                }
+            }
         }
+
+        // ── Liaison fournisseurs ↔ produits (relation many-to-many, pivot avec min_price) ──
+        if (empty($suppliersByCode)) {
+            return;
+        }
+
+        foreach ($links as $frName => $supplierPrices) {
+
+            $product = $createdProducts[$frName] ?? null;
+            if (! $product) {
+                continue;
+            }
+
+            $sync = [];
+
+            foreach ($supplierPrices as $code => $price) {
+
+                $supplier = $suppliersByCode[$code] ?? null;
+                if (! $supplier) {
+                    continue;
+                }
+
+                $sync[$supplier->id] = ['min_price' => $price];
+            }
+
+            if (! empty($sync)) {
+                $product->suppliers()->sync($sync);
+            }
+        }
+
+        $this->command->info('ProductSeeder : fournisseurs liés aux produits.');
+    }
+
+    /**
+     * Crée (ou récupère) les fournisseurs de référence et retourne la liste [code => ProductSupplier].
+     *
+     * @return array<string, ProductSupplier>
+     */
+    private function seedSuppliers(Currency $currency, GeoDivision $division, User $user): array
+    {
+        $definitions = [
+            [
+                'code' => 'SUP-001',
+                'type' => ProductSupplierType::Company,
+                'company_name' => 'Glamour Import SARL',
+                'contact_name' => 'Awa Diallo',
+                'city' => 'Cotonou',
+                'phone' => '+229 97 00 00 01',
+                'email' => 'contact@glamour-import.com',
+                'status' => ProductSupplierStatus::Active,
+            ],
+            [
+                'code' => 'SUP-002',
+                'type' => ProductSupplierType::Individual,
+                'company_name' => null,
+                'contact_name' => 'Koffi Mensah',
+                'city' => 'Lomé',
+                'phone' => '+228 90 00 00 02',
+                'email' => 'koffi.mensah@example.com',
+                'status' => ProductSupplierStatus::Active,
+            ],
+            [
+                'code' => 'SUP-003',
+                'type' => ProductSupplierType::Company,
+                'company_name' => 'Ébène Distribution',
+                'contact_name' => 'Fatou Sow',
+                'city' => 'Abidjan',
+                'phone' => '+225 07 00 00 03',
+                'email' => 'contact@ebene-distribution.com',
+                'status' => ProductSupplierStatus::Inactive,
+            ],
+        ];
+
+        $result = [];
+
+        foreach ($definitions as $definition) {
+
+            $code = $definition['code'];
+
+            $supplier = ProductSupplier::withTrashed()->where('code', $code)->first();
+
+            if (! $supplier) {
+                $supplier = new ProductSupplier([
+                    'division_id' => $division->id,
+                    'currency_id' => $currency->id,
+                    'code' => $code,
+                    'type' => $definition['type'],
+                    'company_name' => $definition['company_name'],
+                    'contact_name' => $definition['contact_name'],
+                    'city' => $definition['city'],
+                    'phone' => $definition['phone'],
+                    'email' => $definition['email'],
+                    'status' => $definition['status'],
+                ]);
+
+                // user_id assigné explicitement (hors fillable), jamais issu du formulaire
+                $supplier->user_id = $user->id;
+                $supplier->save();
+
+                $this->command->info("ProductSeeder : fournisseur {$code} créé.");
+            }
+
+            $result[$code] = $supplier;
+        }
+
+        return $result;
     }
 }

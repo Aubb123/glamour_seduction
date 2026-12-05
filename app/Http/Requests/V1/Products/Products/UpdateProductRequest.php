@@ -52,6 +52,11 @@ class UpdateProductRequest extends FormRequest
             'tags' => ['sometimes', 'array', 'max:'.$maxProductTags],
             'tags.*' => ['integer', 'exists:product_tags,id'],
 
+            // Fournisseurs du produit (relation many-to-many via product_product_supplier)
+            'suppliers' => ['sometimes', 'array'],
+            'suppliers.*.supplier_id' => ['nullable', 'integer', 'exists:product_suppliers,id'],
+            'suppliers.*.min_price' => ['nullable', 'numeric', 'min:0', 'max:'.$maxProductPrice],
+
             // Images principales du produit (nombre piloté par les settings products)
             'cloud_platform_uuid' => ['nullable', 'required_with:files', 'exists:cloud_platforms,uuid'],
             'files' => ['nullable', 'array', 'max:'.$maxProductImages],
@@ -133,6 +138,12 @@ class UpdateProductRequest extends FormRequest
             'tags.array' => __("{$this->backendLangPath}.tags.array"),
             'tags.max' => __("{$this->backendLangPath}.tags.max", ['max' => $maxProductTags]),
             'tags.*.exists' => __("{$this->backendLangPath}.tags.exists"),
+
+            'suppliers.array' => __("{$this->backendLangPath}.suppliers.array"),
+            'suppliers.*.supplier_id.exists' => __("{$this->backendLangPath}.suppliers.supplier_id.exists"),
+            'suppliers.*.min_price.numeric' => __("{$this->backendLangPath}.suppliers.min_price.numeric"),
+            'suppliers.*.min_price.min' => __("{$this->backendLangPath}.suppliers.min_price.min"),
+            'suppliers.*.min_price.max' => __("{$this->backendLangPath}.suppliers.min_price.max", ['max' => $maxProductPrice]),
 
             'cloud_platform_uuid.required_with' => __("{$this->backendLangPath}.cloud_platform_uuid.required_with"),
             'cloud_platform_uuid.exists' => __("{$this->backendLangPath}.cloud_platform_uuid.exists"),

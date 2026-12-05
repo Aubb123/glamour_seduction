@@ -6,6 +6,7 @@ use App\Enums\Products\Products\ProductStatus;
 use App\Models\CloudFile;
 use App\Models\Currency;
 use App\Models\Product;
+use App\Models\ProductSupplier;
 use App\Models\ProductTranslation;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +48,9 @@ class ProductService
 
             // Synchronisation des tags (pivot product_tag)
             $this->syncTags($product, $data['tags'] ?? []);
+
+            // Synchronisation des fournisseurs (pivot product_product_supplier)
+            $this->syncSuppliers($product, $data['suppliers'] ?? []);
 
             // Images principales du produit (jusqu'à 4, pattern woononvi driver_documents)
             $this->attachFiles($product, $data['files'], $data['cloud_platform_uuid']);
@@ -110,6 +114,10 @@ class ProductService
 
             if (array_key_exists('tags', $data)) {
                 $this->syncTags($product, $data['tags'] ?? []);
+            }
+
+            if (array_key_exists('suppliers', $data)) {
+                $this->syncSuppliers($product, $data['suppliers'] ?? []);
             }
 
             // Images principales du produit (jusqu'à 4, pattern woononvi driver_documents)
@@ -241,6 +249,45 @@ class ProductService
         $tagIds = collect($tagIds)->filter()->unique()->values()->toArray();
 
         $product->tags()->sync($tagIds);
+    }
+
+    // ─────────────────────────────────────────────
+    // DETACH SUPPLIER (retire le lien pivot fournisseur ↔ produit)
+    // ─────────────────────────────────────────────
+    public function backend_products_detach_supplier(Product $product, ProductSupplier $productSupplier): void
+    {
+        DB::transaction(function () use ($product, $productSupplier) {
+
+            // Supprime uniquement la ligne de pivot correspondante (le fournisseur et le produit restent intacts)
+            $product->suppliers()->detach($productSupplier->id);
+        });
+    }
+
+    // ─────────────────────────────────────────────
+    // SYNC SUPPLIERS (privé) — pivot `product_product_supplier`
+    // ─────────────────────────────────────────────
+    private function syncSuppliers(Product $product, array $suppliers): void
+    {
+        // Construit le tableau de synchronisation [supplier_id => ['min_price' => ...]].
+        // Les lignes sans fournisseur sélectionné (select vide) sont ignorées.
+        $sync = [];
+
+        foreach ($suppliers as $row) {
+
+            $supplierId = $row['supplier_id'] ?? null;
+
+            if (! $supplierId) {
+                continue;
+            }
+
+            $minPrice = $row['min_price'] ?? null;
+
+            $sync[$supplierId] = [
+                'min_price' => ($minPrice === null || $minPrice === '') ? null : (float) $minPrice,
+            ];
+        }
+
+        $product->suppliers()->sync($sync);
     }
 
     // ─────────────────────────────────────────────

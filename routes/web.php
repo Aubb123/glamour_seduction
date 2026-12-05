@@ -481,6 +481,8 @@ if ($version && $version->code === 'v1') {
             Route::get('/backend/products/audits/{product}/{slug}', 'backend_products_audits')->middleware(['permission:products.audits'])->name('backend.products.audits');
             Route::get('/backend/products/activity-logs/{product}/{slug}', 'backend_products_activity_logs')->middleware(['permission:products.activity_logs'])->name('backend.products.activity-logs');
             Route::get('/backend/products/variants/{product}/{slug}', 'backend_products_variants')->middleware(['permission:product-variants.index'])->name('backend.products.variants');
+            Route::get('/backend/products/suppliers/{product}/{slug}', 'backend_products_suppliers')->middleware(['permission:products.index'])->name('backend.products.suppliers');
+            Route::delete('/backend/products/detach-supplier/{product}/{productSupplier}', 'backend_products_detach_supplier')->middleware(['permission:products.edit'])->name('backend.products.detach_supplier');
             Route::get('/backend/products/edit/{product}', 'backend_products_edit')->middleware(['permission:products.edit'])->name('backend.products.edit');
             Route::put('/backend/products/update/{product}', 'backend_products_update')->middleware(['permission:products.update'])->name('backend.products.update');
             Route::patch('/backend/products/publish/{product}', 'backend_products_publish')->middleware(['permission:products.publish'])->name('backend.products.publish');
@@ -554,6 +556,7 @@ if ($version && $version->code === 'v1') {
             Route::get('/backend/product-suppliers/show/{productSupplier}', 'backend_product_suppliers_show')->middleware(['permission:product-suppliers.show'])->name('backend.product-suppliers.show');
             Route::get('/backend/product-suppliers/audits/{productSupplier}', 'backend_product_suppliers_audits')->middleware(['permission:product-suppliers.audits'])->name('backend.product-suppliers.audits');
             Route::get('/backend/product-suppliers/activity-logs/{productSupplier}', 'backend_product_suppliers_activity_logs')->middleware(['permission:product-suppliers.activity_logs'])->name('backend.product-suppliers.activity-logs');
+            Route::get('/backend/product-suppliers/products/{productSupplier}', 'backend_product_suppliers_products')->middleware(['permission:product-suppliers.index'])->name('backend.product-suppliers.products');
             Route::get('/backend/product-suppliers/edit/{productSupplier}', 'backend_product_suppliers_edit')->middleware(['permission:product-suppliers.edit'])->name('backend.product-suppliers.edit');
             Route::put('/backend/product-suppliers/update/{productSupplier}', 'backend_product_suppliers_update')->middleware(['permission:product-suppliers.update'])->name('backend.product-suppliers.update');
             Route::patch('/backend/product-suppliers/change-status/{productSupplier}', 'backend_product_suppliers_change_status')->middleware(['permission:product-suppliers.toggle_visibility'])->name('backend.product-suppliers.change_status');

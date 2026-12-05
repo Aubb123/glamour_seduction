@@ -8,6 +8,7 @@ use App\Traits\HasModelBehaviors;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductSupplier extends Model
@@ -100,6 +101,17 @@ class ProductSupplier extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(ProductSupplierDocument::class, 'supplier_id');
+    }
+
+    /**
+     * Relation vers les produits fournis par ce fournisseur.
+     * (relation many-to-many via la table pivot product_product_supplier)
+     */
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_product_supplier', 'product_supplier_id', 'product_id')
+            ->withPivot('min_price')
+            ->withTimestamps();
     }
 
     /**

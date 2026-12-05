@@ -79,6 +79,7 @@
                                 <th>{{ __('Nom') }}</th>
                                 <th>{{ __('Catégorie') }}</th>
                                 <th>{{ __('Marque') }}</th>
+                                <th>{{ __('Fournisseur') }}</th>
                                 <th>{{ __('Statut') }}</th>
                                 <th>{{ __('Prix') }}</th>
                                 <th>{{ __('Prix barré') }}</th>
@@ -132,6 +133,14 @@
                                         @else
                                             —
                                         @endif
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('backend.products.suppliers', ['product' => $product->uuid, 'slug' => $product->active_translation?->slug ?? 'null']) }}"
+                                           class="text-decoration-none">
+                                            <span class="badge badge-soft-primary">
+                                                <i class="bx bx-building-house me-1"></i> {{ $product->suppliers_count ?? 0 }}
+                                            </span>
+                                        </a>
                                     </td>
                                     <td data-status="{{ $product->status->value }}">
                                         <span class="badge {{ $product->status->badgeClass() }} fs-14 px-3 py-2">
@@ -260,7 +269,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="13" class="text-center text-muted py-4">
+                                    <td colspan="14" class="text-center text-muted py-4">
                                         <i class="bx bx-box fs-3 d-block mb-2"></i>
                                         {{ __('Aucun produit trouvé.') }}
                                     </td>

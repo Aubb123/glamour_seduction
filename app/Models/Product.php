@@ -60,6 +60,13 @@ class Product extends Model
         return $this->belongsToMany(ProductTag::class, 'product_tag', 'product_id', 'tag_id');
     }
 
+    public function suppliers(): BelongsToMany
+    {
+        return $this->belongsToMany(ProductSupplier::class, 'product_product_supplier', 'product_id', 'product_supplier_id')
+            ->withPivot('min_price')
+            ->withTimestamps();
+    }
+
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class, 'product_id');

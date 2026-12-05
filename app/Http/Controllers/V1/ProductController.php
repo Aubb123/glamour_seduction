@@ -9,6 +9,7 @@ use App\Models\CloudFile;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
+use App\Models\ProductSupplier;
 use App\Models\ProductTag;
 use App\Models\ProductTranslation;
 use App\Services\V1\Controllers\ProductService;
@@ -39,7 +40,7 @@ class ProductController extends Controller
         try {
 
             // ✅ Récupère tous les produits avec leurs traductions, catégorie, marque et tags, triés par date de création décroissante
-            $products = Product::withActiveTranslation()->with(['category', 'brand', 'currency', 'tags'])->withAuditsCountTotal()->withCount(['variants', 'audits', 'activityLogs'])->orderBy('created_at', 'desc')->get();
+            $products = Product::withActiveTranslation()->with(['category', 'brand', 'currency', 'tags'])->withAuditsCountTotal()->withCount(['variants', 'audits', 'activityLogs', 'suppliers'])->orderBy('created_at', 'desc')->get();
 
             // Log de l'accès à la liste des produits
             $this->logActivity(type: 'info', action: 'backend.products.index', context: ['count' => $products->count()], message: null, activity: __("{$this->backendLangPath}.index.success"), is_success: true);
@@ -70,11 +71,14 @@ class ProductController extends Controller
             $brands = ProductBrand::withActiveTranslation()->orderBy('sort_order', 'desc')->get();
             $tags = ProductTag::withActiveTranslation()->orderBy('sort_order', 'desc')->get();
 
+            // Fournisseurs actifs disponibles pour l'étape « Fournisseurs » du formulaire
+            $suppliers = ProductSupplier::active()->orderBy('code')->get();
+
             // Log de l'accès à la page de création d'un produit
             $this->logActivity(type: 'info', action: 'backend.products.create', context: [], message: null, activity: __("{$this->backendLangPath}.create.success"), is_success: true);
 
             // Affiche la vue de création d'un produit
-            return view('v1.backend.pages.products.products.create', compact('langs', 'categories', 'brands', 'tags'));
+            return view('v1.backend.pages.products.products.create', compact('langs', 'categories', 'brands', 'tags', 'suppliers'));
 
         } catch (\Exception $e) {
 
@@ -152,7 +156,10 @@ class ProductController extends Controller
             $langs = getActiveLangs()['langs']; // Récupère les langues actives pour les passer à la vue
 
             // Charge les compteurs (withCount)
-            $product->loadCount(['variants', 'audits', 'activityLogs']);
+            $product->loadCount(['variants', 'audits', 'activityLogs', 'suppliers']);
+
+            // Charge les fournisseurs liés au produit (onglet « Fournisseurs »)
+            $product->load('suppliers');
 
             // Charge les fichiers cloud (pour l'affichage de l'image dans la vue)
             $product->load('cloudFiles');
@@ -190,7 +197,7 @@ class ProductController extends Controller
         try {
 
             // Les compteurs alimentent les badges de navigation (_show-navigation).
-            $product->loadCount(['variants', 'audits', 'activityLogs']);
+            $product->loadCount(['variants', 'audits', 'activityLogs', 'suppliers']);
 
             // Récupère les audits du produit
             $audits = $product->auditsWithTranslations()->orderBy('created_at', 'desc')->get();
@@ -220,7 +227,7 @@ class ProductController extends Controller
         try {
 
             // Les compteurs alimentent les badges de navigation (_show-navigation).
-            $product->loadCount(['variants', 'audits', 'activityLogs']);
+            $product->loadCount(['variants', 'audits', 'activityLogs', 'suppliers']);
 
             // Récupère les journaux d'activité du produit
             $logs = $product->activityLogs()->orderBy('created_at', 'desc')->get();
@@ -250,7 +257,7 @@ class ProductController extends Controller
         try {
 
             // Compteurs affichés par la navigation (_show-navigation / _show-start)
-            $product->loadCount(['variants', 'audits', 'activityLogs']);
+            $product->loadCount(['variants', 'audits', 'activityLogs', 'suppliers']);
 
             // Variantes du produit, prêtes pour le tableau partagé du module variantes
             $variants = $product->variants()
@@ -275,6 +282,71 @@ class ProductController extends Controller
     }
 
     // ─────────────────────────────────────────────
+    // SUPPLIERS (liste des fournisseurs du produit)
+    // ─────────────────────────────────────────────
+    public function backend_products_suppliers(Product $product, string $slug): View
+    {
+        $product = $this->resolveProductWithSlugCheck($product, $slug, 'backend.products.suppliers', 'suppliers');
+
+        try {
+
+            // Compteurs affichés par la navigation (_show-navigation)
+            $product->loadCount(['variants', 'audits', 'activityLogs', 'suppliers']);
+
+            // Fournisseurs liés + devise du produit (pour l'affichage du prix)
+            $product->load(['suppliers', 'currency']);
+
+            // Lignes normalisées pour le partial partagé (nom + prix + action)
+            $rows = $product->suppliers->map(function ($supplier) use ($product) {
+                return [
+                    'label'      => $supplier->display_name,
+                    'url'        => route('backend.product-suppliers.show', ['productSupplier' => $supplier->uuid]),
+                    'price'      => $supplier->pivot->min_price,
+                    'currency'   => $product->currency,
+                    'detach_url' => route('backend.products.detach_supplier', ['product' => $product->uuid, 'productSupplier' => $supplier->uuid]),
+                    'detach_id'  => $product->uuid.'-'.$supplier->uuid,
+                ];
+            })->values()->all();
+
+            $productName = $product->active_translation?->name ?? __("{$this->backendLangPath}.show.no_name");
+
+            $this->logActivity(type: 'info', action: 'backend.products.suppliers', context: ['product_uuid' => $product->uuid, 'count' => count($rows)], message: null, activity: __("{$this->backendLangPath}.suppliers.success", ['name' => $productName]), is_success: true, loggable: $product);
+
+            return view('v1.backend.pages.products.products.others.suppliers', compact('product', 'rows'));
+
+        } catch (\Exception $e) {
+
+            $this->logActivity(type: 'error', action: 'backend.products.suppliers', context: ['product_uuid' => $product->uuid], message: $e->getMessage(), activity: __("{$this->backendLangPath}.suppliers.error", ['uuid' => $product->uuid]), is_success: false);
+
+            abort(500);
+        }
+    }
+
+    // ─────────────────────────────────────────────
+    // DETACH SUPPLIER (retirer un fournisseur d'un produit)
+    // ─────────────────────────────────────────────
+    public function backend_products_detach_supplier(Product $product, ProductSupplier $productSupplier): RedirectResponse
+    {
+        try {
+
+            $productName = $product->active_translation?->name ?? '';
+            $supplierName = $productSupplier->display_name;
+
+            $this->productService->backend_products_detach_supplier($product, $productSupplier);
+
+            $this->logActivity(type: 'info', action: 'backend.products.detach_supplier', context: ['product_uuid' => $product->uuid, 'supplier_uuid' => $productSupplier->uuid], message: null, activity: __("{$this->backendLangPath}.detach_supplier.success", ['supplier' => $supplierName, 'product' => $productName]), is_success: true, loggable: $product);
+
+            return back()->with('success', __("{$this->backendLangPath}.detach_supplier.flash_success", ['supplier' => $supplierName]));
+
+        } catch (\Exception $e) {
+
+            $this->logActivity(type: 'error', action: 'backend.products.detach_supplier', context: ['product_uuid' => $product->uuid, 'supplier_uuid' => $productSupplier->uuid], message: $e->getMessage(), activity: __("{$this->backendLangPath}.detach_supplier.error", ['uuid' => $product->uuid]), is_success: false);
+
+            return back()->with('error', __("{$this->backendLangPath}.detach_supplier.flash_error"));
+        }
+    }
+
+    // ─────────────────────────────────────────────
     // EDIT
     // ─────────────────────────────────────────────
     public function backend_products_edit(Product $product): View
@@ -288,10 +360,16 @@ class ProductController extends Controller
             $brands = ProductBrand::withActiveTranslation()->orderBy('sort_order', 'desc')->get();
             $tags = ProductTag::withActiveTranslation()->orderBy('sort_order', 'desc')->get();
 
+            // Fournisseurs actifs disponibles pour l'étape « Fournisseurs » du formulaire
+            $suppliers = ProductSupplier::active()->orderBy('code')->get();
+
+            // Charge les fournisseurs déjà liés (pré-sélection dans le formulaire)
+            $product->load('suppliers');
+
             // Log de l'accès à la page de modification d'un produit
             $this->logActivity(type: 'info', action: 'backend.products.edit', context: ['product_uuid' => $product->uuid, 'product_name' => $product->active_translation?->name], message: null, activity: __("{$this->backendLangPath}.edit.success", ['name' => $product->active_translation?->name ?? '']), is_success: true, loggable: $product);
 
-            return view('v1.backend.pages.products.products.edit', compact('product', 'langs', 'categories', 'brands', 'tags'));
+            return view('v1.backend.pages.products.products.edit', compact('product', 'langs', 'categories', 'brands', 'tags', 'suppliers'));
 
         } catch (\Exception $e) {
 

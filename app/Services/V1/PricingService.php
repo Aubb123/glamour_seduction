@@ -26,7 +26,10 @@ class PricingService
 
     /**
      * Convertit un montant d'une devise vers une autre.
-     * Formule : montant × taux_cible / taux_source
+     * Formule : montant × taux_source / taux_cible
+     * (l'`exchange_rate` exprime la valeur d'une unité de la devise dans la devise
+     *  de référence — la devise par défaut, dont le taux est toujours 1.000000 ;
+     *  ex. 1 EUR = 655.957 XOF → taux EUR = 655.957, taux XOF = 1.000000).
      */
     public function convertPrice(float $amount, ?Currency $source = null, ?Currency $target = null): float
     {
@@ -40,7 +43,7 @@ class PricingService
             return $amount;
         }
 
-        return $amount * $targetRate / $sourceRate;
+        return $amount * $sourceRate / $targetRate;
     }
 
     /**

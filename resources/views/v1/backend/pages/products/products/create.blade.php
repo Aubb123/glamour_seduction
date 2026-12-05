@@ -51,6 +51,11 @@
                                 <span class="step-badge">5</span>
                                 <span class="step-label">{{ __('Multimédias') }}</span>
                             </div>
+                            <div class="step-divider"></div>
+                            <div class="step-item" data-step="6">
+                                <span class="step-badge">6</span>
+                                <span class="step-label">{{ __('Fournisseurs') }}</span>
+                            </div>
                         </div>
 
                         {{-- Étape 1 : Informations générales --}}
@@ -211,6 +216,12 @@
                             ])
 
                         </div>
+
+                        {{-- Étape 6 : Fournisseurs --}}
+                        @include('v1.backend.pages.products.products.partials._step-suppliers', [
+                            'suppliers' => $suppliers,
+                            'stepNumber' => 6,
+                        ])
 
                         {{-- Navigation --}}
                         <div class="d-flex mt-4 gap-2">

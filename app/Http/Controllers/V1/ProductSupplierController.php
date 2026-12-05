@@ -122,7 +122,7 @@ class ProductSupplierController extends Controller
         try {
 
             $supplier = $productSupplier->load(['division', 'currency'])
-                ->loadCount(['audits', 'activityLogs', 'documents'])
+                ->loadCount(['audits', 'activityLogs', 'documents', 'products'])
                 ->load(['documents' => fn ($query) => $query->withCount(['audits', 'activityLogs', 'cloudFiles'])->orderByDesc('created_at')]);
 
             $supplierName = $supplier->display_name;
@@ -146,7 +146,7 @@ class ProductSupplierController extends Controller
     {
         try {
 
-            $supplier = $productSupplier->load(['division', 'currency'])->loadCount(['audits', 'activityLogs', 'documents']);
+            $supplier = $productSupplier->load(['division', 'currency'])->loadCount(['audits', 'activityLogs', 'documents', 'products']);
 
             $supplierName = $supplier->display_name;
 
@@ -171,7 +171,7 @@ class ProductSupplierController extends Controller
     {
         try {
 
-            $supplier = $productSupplier->load(['division', 'currency'])->loadCount(['audits', 'activityLogs', 'documents']);
+            $supplier = $productSupplier->load(['division', 'currency'])->loadCount(['audits', 'activityLogs', 'documents', 'products']);
 
             $supplierName = $supplier->display_name;
 
@@ -184,6 +184,45 @@ class ProductSupplierController extends Controller
         } catch (\Exception $e) {
 
             $this->logActivity(type: 'error', action: 'backend.product-suppliers.activity-logs', context: ['supplier_uuid' => $productSupplier->uuid], message: $e->getMessage(), activity: __("{$this->backendLangPath}.activity-logs.error", ['uuid' => $productSupplier->uuid]), is_success: false);
+
+            abort(500);
+        }
+    }
+
+    // ─────────────────────────────────────────────
+    // PRODUCTS (liste des produits fournis par ce fournisseur)
+    // ─────────────────────────────────────────────
+    public function backend_product_suppliers_products(ProductSupplier $productSupplier): View
+    {
+        try {
+
+            $supplier = $productSupplier->load(['division', 'currency'])
+                ->loadCount(['audits', 'activityLogs', 'documents', 'products']);
+
+            // Produits fournis + leur traduction active + devise (pour le prix)
+            $supplier->load(['products' => fn ($query) => $query->withActiveTranslation()->with('currency')]);
+
+            // Lignes normalisées pour le partial partagé (nom + prix + action)
+            $rows = $supplier->products->map(function ($product) use ($supplier) {
+                return [
+                    'label'      => $product->active_translation?->name ?? ('#'.$product->id),
+                    'url'        => route('backend.products.show', ['product' => $product->uuid, 'slug' => $product->active_translation?->slug ?? 'null']),
+                    'price'      => $product->pivot->min_price,
+                    'currency'   => $product->currency,
+                    'detach_url' => route('backend.products.detach_supplier', ['product' => $product->uuid, 'productSupplier' => $supplier->uuid]),
+                    'detach_id'  => $product->uuid.'-'.$supplier->uuid,
+                ];
+            })->values()->all();
+
+            $supplierName = $supplier->display_name;
+
+            $this->logActivity(type: 'info', action: 'backend.product-suppliers.products', context: ['supplier_uuid' => $supplier->uuid, 'count' => count($rows)], message: null, activity: __("{$this->backendLangPath}.products.success", ['name' => $supplierName]), is_success: true, loggable: $supplier);
+
+            return view('v1.backend.pages.products.suppliers.others.products', compact('supplier', 'rows'));
+
+        } catch (\Exception $e) {
+
+            $this->logActivity(type: 'error', action: 'backend.product-suppliers.products', context: ['supplier_uuid' => $productSupplier->uuid], message: $e->getMessage(), activity: __("{$this->backendLangPath}.products.error", ['uuid' => $productSupplier->uuid]), is_success: false);
 
             abort(500);
         }

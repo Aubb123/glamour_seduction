@@ -5,6 +5,12 @@
         </a>
     </li>
     <li class="nav-item">
+        <a class="nav-link @if(request()->routeIs('backend.products.suppliers')) active @endif" href="{{ route('backend.products.suppliers', ['product' => $product->uuid, 'slug' => $product->active_translation?->slug ?? 'null']) }}">
+            <i class="bx bx-building-house me-1"></i> Fournisseurs
+            <span class="badge bg-primary ms-1">{{ $product->suppliers_count ?? 0 }}</span>
+        </a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link @if(request()->routeIs('backend.products.audits')) active @endif" href="{{ route('backend.products.audits', ['product' => $product->uuid, 'slug' => $product->active_translation?->slug ?? 'null']) }}">
             <i class="bx bx-file me-1"></i> Audits
             <span class="badge bg-primary ms-1">{{ $product->audits_count ?? 0 }}</span>
