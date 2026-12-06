@@ -29,7 +29,8 @@ return new class extends Migration
             $table->softDeletes();
             // Contraintes d'unicité (nom explicite : limite MySQL de 64 caractères)
             $table->unique(['location_id', 'lang_id'], 'pwl_translations_location_lang_unique'); // Une seule traduction par emplacement et par langue
-            $table->unique(['name', 'lang_id'], 'pwl_translations_name_lang_unique'); // Nom unique par langue (corbeille incluse)
+            // NB : l'unicité globale du nom par langue n'est PAS posée en base — le nom peut se répéter
+            // d'un entrepôt à l'autre (unicité vérifiée au niveau applicatif, scopée par entrepôt).
             $table->unique(['slug', 'lang_id'], 'pwl_translations_slug_lang_unique'); // Slug unique par langue
             // Index pour les filtres courants
             $table->index(['deleted_at']); // Index pour les filtres courants

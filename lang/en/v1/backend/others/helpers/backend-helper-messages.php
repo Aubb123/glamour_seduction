@@ -26,6 +26,8 @@ return [
         'shopLocation' => 'shop location',
         'role' => 'role',
         'version' => 'version',
+        'paymentMethod' => 'payment method',
+        'enterprise' => 'enterprise',
     ],
 
     'translation' => [

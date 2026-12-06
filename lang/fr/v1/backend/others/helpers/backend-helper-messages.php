@@ -26,6 +26,8 @@ return [
         'shopLocation' => 'emplacement de boutique',
         'role' => 'rôle',
         'version' => 'version',
+        'paymentMethod' => 'méthode de paiement',
+        'enterprise' => 'entreprise',
     ],
 
     'translation' => [

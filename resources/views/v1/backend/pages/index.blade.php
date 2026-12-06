@@ -241,6 +241,44 @@
             </div>
         </div>
 
+        {{-- Moyens de paiement --}}
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-circle badge-soft-info p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                        <i class="bx bx-credit-card fs-4 text-info"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0 fw-bold fs-4">{{ $stats['paymentMethods']['total'] }}</h6>
+                        <small class="text-muted">{{ __('Moyens de paiement') }}</small>
+                        <div class="mt-1">
+                            <span class="badge badge-soft-success">{{ $stats['paymentMethods']['active'] }} {{ __('actifs') }}</span>
+                        </div>
+                    </div>
+                    <a href="{{ route('backend.payment-methods.index') }}" class="btn btn-sm btn-light" title="{{ __('Voir') }}"><i class="bx bx-right-arrow-alt"></i></a>
+                </div>
+            </div>
+        </div>
+
+        {{-- Entreprises --}}
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-circle badge-soft-primary p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                        <i class="bx bx-building fs-4 text-primary"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0 fw-bold fs-4">{{ $stats['enterprises']['total'] }}</h6>
+                        <small class="text-muted">{{ __('Entreprises') }}</small>
+                        <div class="mt-1">
+                            <span class="badge badge-soft-success">{{ $stats['enterprises']['active'] }} {{ __('actives') }}</span>
+                        </div>
+                    </div>
+                    <a href="{{ route('backend.enterprises.index') }}" class="btn btn-sm btn-light" title="{{ __('Voir') }}"><i class="bx bx-right-arrow-alt"></i></a>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     {{-- Listes récentes --}}

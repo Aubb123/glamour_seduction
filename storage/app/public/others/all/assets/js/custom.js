@@ -65,13 +65,45 @@ document.addEventListener("DOMContentLoaded", function () {
         select.setAttribute("data-choices-search-true", "");
 
         // Initialise l'instance Choices.js
-        new Choices(select, {
+        var instance = new Choices(select, {
             searchEnabled: true,
             searchPlaceholderValue: "Rechercher une option…",
             noResultsText: "Aucune option trouvée",
             itemSelectText: "Sélectionner",
             shouldSort: false,
             removeItemButton: select.multiple,
+        });
+
+        // ───────────────────────────────────────────────────────────
+        // CORRECTIF : à l'ouverture, place la surbrillance sur l'option
+        // sélectionnée (et la rend visible) au lieu de la première option.
+        // On opère en DOM pur (aucune API interne) via un setTimeout(0)
+        // pour s'exécuter APRÈS la gestion native de Choices.js.
+        // ───────────────────────────────────────────────────────────
+        select.addEventListener("showDropdown", function () {
+            setTimeout(function () {
+                var container = select.closest(".choices");
+                if (!container) return;
+
+                var dropdown = container.querySelector(".choices__list--dropdown");
+                if (!dropdown) return;
+
+                var items = dropdown.querySelectorAll(".choices__item");
+                if (!items.length) return;
+
+                var selected = dropdown.querySelector(".choices__item.is-selected");
+
+                items.forEach(function (item) {
+                    item.classList.remove("is-highlighted");
+                });
+
+                if (selected) {
+                    selected.classList.add("is-highlighted");
+                    selected.scrollIntoView({ block: "nearest" });
+                } else {
+                    items[0].classList.add("is-highlighted");
+                }
+            }, 0);
         });
     });
 

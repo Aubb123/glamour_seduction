@@ -45,6 +45,10 @@ class PermissionSeeder extends Seeder
         'blog-post-translations' => [], // Exemple pour les traductions des articles de blog
         'blog-post-comments' => ['activate', 'deactivate', 'audits', 'activity_logs', 'replies'], // Commentaires de blog
         'blog-post-comment-replies' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Réponses aux commentaires de blog
+        'payment-methods' => ['activate', 'deactivate', 'change_mode', 'audits', 'activity_logs'], // Moyens de paiement
+        'payment-method-translations' => [], // Traductions des moyens de paiement
+        'enterprises' => ['audits', 'activity_logs'], // Entreprises
+        'enterprise-translations' => [], // Traductions des entreprises
         'galleries' => ['toggle_active', 'audits', 'activity_logs'], // Galeries
         'gallery-translations' => [], // Traductions des galeries
         'product-categories' => ['activate', 'deactivate', 'audits', 'activity_logs'], // Catégories de produits (module Boutique)
@@ -329,6 +333,24 @@ class PermissionSeeder extends Seeder
             'blog-posts.edit',
             'blog-posts.update',
             // blog-post-translations (index, create, store, show, edit, update)
+
+            // payment-methods
+            'payment-methods.index',
+            'payment-methods.show',
+            'payment-methods.create',
+            'payment-methods.store',
+            'payment-methods.edit',
+            'payment-methods.update',
+            // payment-method-translations (index, create, store, show, edit, update)
+
+            // enterprises
+            'enterprises.index',
+            'enterprises.show',
+            'enterprises.create',
+            'enterprises.store',
+            'enterprises.edit',
+            'enterprises.update',
+            // enterprise-translations (index, create, store, show, edit, update)
 
             // users
             'users.index',

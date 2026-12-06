@@ -248,6 +248,100 @@ class BackendHelper
         }
     }
 
+    /**
+     * Vérifie l'unicité du SLUG par langue (corbeille incluse), SANS contrainte sur le nom.
+     * (variante de assertTranslationUniqueness pour les entités dont le nom n'est pas unique)
+     *
+     * @param  Model  $entity  Entité parente
+     * @param  array  $translations  Traductions soumises (avec lang_id et le champ source du slug)
+     * @param  string  $entityLabel  Libellé traduit de l'entité parente
+     * @param  string  $backendLangPath  Chemin de base des messages
+     * @param  string  $nameField  Colonne source du slug ('name', 'title', ...)
+     * @param  string  $slugField  Colonne du slug ('slug')
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function assertSlugUniqueness($entity, array $translations, string $entityLabel, string $backendLangPath, string $nameField = 'name', string $slugField = 'slug'): void
+    {
+        $translationModel = $entity->getTranslationModelName();
+        $foreignKey = $entity->getTranslationForeignKey();
+
+        foreach ($translations as $translation) {
+
+            $langId = $translation['lang_id'];
+            $newSlug = $translationModel::makeSlug((string) $translation[$nameField]);
+
+            // 1. Conflit avec une AUTRE entité dans la même langue (corbeille incluse) — slug uniquement
+            $conflictingTranslation = $translationModel::withTrashed()
+                ->where('lang_id', $langId)
+                ->where($foreignKey, '!=', $entity->id)
+                ->where($slugField, $newSlug)
+                ->orderByRaw('deleted_at IS NULL DESC')
+                ->first();
+
+            if ($conflictingTranslation) {
+                $key = $conflictingTranslation->trashed() ? 'exists_other_trashed' : 'exists_other_active';
+
+                throw new \InvalidArgumentException(__("{$backendLangPath}.translation.{$key}", [
+                    'name' => $translation[$nameField],
+                    'slug' => $newSlug,
+                    'entity' => $entityLabel,
+                    'lang' => $conflictingTranslation->lang?->name ?? $conflictingTranslation->lang_id,
+                ]));
+            }
+
+            // 2. Conflit avec la PROPRE traduction de l'entité, placée en corbeille
+            $ownTrashed = $translationModel::withTrashed()
+                ->where($foreignKey, $entity->id)
+                ->where('lang_id', $langId)
+                ->whereNotNull('deleted_at')
+                ->first();
+
+            if ($ownTrashed) {
+                throw new \InvalidArgumentException(__("{$backendLangPath}.translation.trashed_conflict", [
+                    'name' => $translation[$nameField],
+                    'slug' => $ownTrashed->{$slugField} ?? '',
+                    'entity' => $entityLabel,
+                    'lang' => $ownTrashed->lang?->name ?? $ownTrashed->lang_id,
+                ]));
+            }
+        }
+    }
+
+    /**
+     * Vérifie qu'une traduction peut être restaurée (restore) sans créer de conflit
+     * de SLUG avec une AUTRE traduction (active ou en corbeille) dans la même langue.
+     * (variante de assertTranslationRestore pour les entités dont le nom n'est pas unique)
+     *
+     * @param  Model  $translation  Traduction à restaurer
+     * @param  string  $entityLabel  Libellé traduit de l'entité parente
+     * @param  string  $backendLangPath  Chemin de base des messages
+     * @param  string  $nameField  Colonne source du slug ('name', 'title', ...)
+     * @param  string  $slugField  Colonne du slug ('slug')
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function assertSlugRestore($translation, string $entityLabel, string $backendLangPath, string $nameField = 'name', string $slugField = 'slug'): void
+    {
+        $conflictingTranslation = $translation::withTrashed()
+            ->where('lang_id', $translation->lang_id)
+            ->where('id', '!=', $translation->id)
+            ->where($slugField, $translation->{$slugField})
+            ->orderByRaw('deleted_at IS NULL DESC')
+            ->first();
+
+        if ($conflictingTranslation) {
+            $key = $conflictingTranslation->trashed() ? 'restore_conflict_trashed' : 'restore_conflict_active';
+
+            throw new \InvalidArgumentException(__("{$backendLangPath}.translation.{$key}", [
+                'name' => $translation->{$nameField},
+                'slug' => $translation->{$slugField} ?? '',
+                'entity' => $entityLabel,
+                'lang' => $conflictingTranslation->lang?->name ?? $conflictingTranslation->lang_id,
+            ]));
+        }
+    }
+
     // ─────────────────────────────────────────────────────────────
     // VERROU DE SÉCURITÉ — SUPPRESSION D'ENTITÉS PARENTES
     // ─────────────────────────────────────────────────────────────
@@ -572,6 +666,8 @@ class BackendHelper
                             ['label' => 'Utilisateurs', 'route' => 'backend.users.index', 'patterns' => ['backend.users.*']],
                             ['label' => 'Admin Dashboard',   'route' => 'backend.index',           'patterns' => ['backend.index']],
                             ['label' => 'Analytics Dashboard', 'route' => 'backend.analytics',         'patterns' => ['backend.analytics']],
+                            ['label' => __('Moyens de paiement'), 'route' => 'backend.payment-methods.index', 'patterns' => ['backend.payment-methods.*', 'backend.payment-method-translations.*']],
+                            ['label' => __('Entreprises'), 'route' => 'backend.enterprises.index', 'patterns' => ['backend.enterprises.*', 'backend.enterprise-translations.*']],
                         ],
                     ],
                     [
@@ -699,6 +795,18 @@ class BackendHelper
                 'icon' => 'ti ti-file-text',
                 'route' => 'backend.blog-posts.create',
                 'permission' => 'blog-posts.create',
+            ],
+            [
+                'label' => __('Moyen de paiement'),
+                'icon' => 'ti ti-credit-card',
+                'route' => 'backend.payment-methods.create',
+                'permission' => 'payment-methods.create',
+            ],
+            [
+                'label' => __('Entreprise'),
+                'icon' => 'ti ti-building',
+                'route' => 'backend.enterprises.create',
+                'permission' => 'enterprises.create',
             ],
             [
                 'label' => __('Galerie'),

@@ -47,6 +47,10 @@ class DatabaseSeeder extends Seeder
             BlogPostCommentSeeder::class,
             BlogPostCommentReplySeeder::class,
 
+            PaymentMethodSeeder::class,
+
+            EnterpriseSeeder::class,
+
             ContactSeeder::class,
             SubscribeSeeder::class,
             SubscribeHistorySeeder::class,

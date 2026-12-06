@@ -12,6 +12,10 @@ use App\Http\Controllers\V1\BlogPostController as V1BlogPostController;
 use App\Http\Controllers\V1\BlogPostTranslationController as V1BlogPostTranslationController;
 use App\Http\Controllers\V1\BlogTagController as V1BlogTagController;
 use App\Http\Controllers\V1\BlogTagTranslationController as V1BlogTagTranslationController;
+use App\Http\Controllers\V1\PaymentMethodController as V1PaymentMethodController;
+use App\Http\Controllers\V1\PaymentMethodTranslationController as V1PaymentMethodTranslationController;
+use App\Http\Controllers\V1\EnterpriseController as V1EnterpriseController;
+use App\Http\Controllers\V1\EnterpriseTranslationController as V1EnterpriseTranslationController;
 use App\Http\Controllers\V1\CloudFileController as V1CloudFileController;
 use App\Http\Controllers\V1\CloudFolderController as V1CloudFolderController;
 use App\Http\Controllers\V1\CloudPlatformController as V1CloudPlatformController;
@@ -836,6 +840,53 @@ if ($version && $version->code === 'v1') {
             Route::get('/backend/blog-post-comment-replies/trashed', 'backend_blog_post_comment_replies_trashed')->middleware(['permission:blog-post-comment-replies.trashed'])->name('backend.blog-post-comment-replies.trashed');
             Route::patch('/backend/blog-post-comment-replies/restore/{uuid}', 'backend_blog_post_comment_replies_restore')->middleware(['permission:blog-post-comment-replies.restore'])->name('backend.blog-post-comment-replies.restore');
             Route::delete('/backend/blog-post-comment-replies/force-destroy/{uuid}', 'backend_blog_post_comment_replies_force_destroy')->middleware(['permission:blog-post-comment-replies.force_destroy'])->name('backend.blog-post-comment-replies.force_destroy');
+        });
+
+        // Routes pour : Gestion des Moyens de Paiement
+        Route::controller(V1PaymentMethodController::class)->group(function () {
+            Route::get('/backend/payment-methods/index', 'backend_payment_methods_index')->middleware(['permission:payment-methods.index'])->name('backend.payment-methods.index');
+            Route::get('/backend/payment-methods/create', 'backend_payment_methods_create')->middleware(['permission:payment-methods.create'])->name('backend.payment-methods.create');
+            Route::post('/backend/payment-methods/store', 'backend_payment_methods_store')->middleware(['permission:payment-methods.store'])->name('backend.payment-methods.store');
+            Route::get('/backend/payment-methods/show/{paymentMethod}/{slug}', 'backend_payment_methods_show')->middleware(['permission:payment-methods.show'])->name('backend.payment-methods.show');
+            Route::get('/backend/payment-methods/audits/{paymentMethod}/{slug}', 'backend_payment_methods_audits')->middleware(['permission:payment-methods.audits'])->name('backend.payment-methods.audits');
+            Route::get('/backend/payment-methods/activity-logs/{paymentMethod}/{slug}', 'backend_payment_methods_activity_logs')->middleware(['permission:payment-methods.activity_logs'])->name('backend.payment-methods.activity-logs');
+            Route::get('/backend/payment-methods/edit/{paymentMethod}', 'backend_payment_methods_edit')->middleware(['permission:payment-methods.edit'])->name('backend.payment-methods.edit');
+            Route::put('/backend/payment-methods/update/{paymentMethod}', 'backend_payment_methods_update')->middleware(['permission:payment-methods.update'])->name('backend.payment-methods.update');
+            Route::patch('/backend/payment-methods/activate/{paymentMethod}', 'backend_payment_methods_activate')->middleware(['permission:payment-methods.activate'])->name('backend.payment-methods.activate');
+            Route::patch('/backend/payment-methods/deactivate/{paymentMethod}', 'backend_payment_methods_deactivate')->middleware(['permission:payment-methods.deactivate'])->name('backend.payment-methods.deactivate');
+            Route::patch('/backend/payment-methods/change-mode/{paymentMethod}', 'backend_payment_methods_change_mode')->middleware(['permission:payment-methods.change_mode'])->name('backend.payment-methods.change_mode');
+            Route::delete('/backend/payment-methods/destroy/{paymentMethod}', 'backend_payment_methods_destroy')->middleware(['permission:payment-methods.destroy'])->name('backend.payment-methods.destroy');
+            Route::get('/backend/payment-methods/trashed', 'backend_payment_methods_trashed')->middleware(['permission:payment-methods.trashed'])->name('backend.payment-methods.trashed');
+            Route::patch('/backend/payment-methods/restore/{uuid}', 'backend_payment_methods_restore')->middleware(['permission:payment-methods.restore'])->name('backend.payment-methods.restore');
+            Route::delete('/backend/payment-methods/force-destroy/{uuid}', 'backend_payment_methods_force_destroy')->middleware(['permission:payment-methods.force_destroy'])->name('backend.payment-methods.force_destroy');
+        });
+        Route::controller(V1PaymentMethodTranslationController::class)->group(function () {
+            Route::delete('/backend/payment-method-translations/destroy/{paymentMethodTranslation}', 'backend_payment_method_translations_destroy')->middleware(['permission:payment-method-translations.destroy'])->name('backend.payment-method-translations.destroy');
+            Route::get('/backend/payment-method-translations/trashed/{paymentMethod}', 'backend_payment_method_translations_trashed')->middleware(['permission:payment-method-translations.trashed'])->name('backend.payment-method-translations.trashed')->withTrashed();
+            Route::patch('/backend/payment-method-translations/restore/{uuid}', 'backend_payment_method_translations_restore')->middleware(['permission:payment-method-translations.restore'])->name('backend.payment-method-translations.restore');
+            Route::delete('/backend/payment-method-translations/force-destroy/{uuid}', 'backend_payment_method_translations_force_destroy')->middleware(['permission:payment-method-translations.force_destroy'])->name('backend.payment-method-translations.force_destroy');
+        });
+
+        // Routes pour : Gestion des Entreprises
+        Route::controller(V1EnterpriseController::class)->group(function () {
+            Route::get('/backend/enterprises/index', 'backend_enterprises_index')->middleware(['permission:enterprises.index'])->name('backend.enterprises.index');
+            Route::get('/backend/enterprises/create', 'backend_enterprises_create')->middleware(['permission:enterprises.create'])->name('backend.enterprises.create');
+            Route::post('/backend/enterprises/store', 'backend_enterprises_store')->middleware(['permission:enterprises.store'])->name('backend.enterprises.store');
+            Route::get('/backend/enterprises/show/{enterprise}/{slug}', 'backend_enterprises_show')->middleware(['permission:enterprises.show'])->name('backend.enterprises.show');
+            Route::get('/backend/enterprises/audits/{enterprise}/{slug}', 'backend_enterprises_audits')->middleware(['permission:enterprises.audits'])->name('backend.enterprises.audits');
+            Route::get('/backend/enterprises/activity-logs/{enterprise}/{slug}', 'backend_enterprises_activity_logs')->middleware(['permission:enterprises.activity_logs'])->name('backend.enterprises.activity-logs');
+            Route::get('/backend/enterprises/edit/{enterprise}', 'backend_enterprises_edit')->middleware(['permission:enterprises.edit'])->name('backend.enterprises.edit');
+            Route::put('/backend/enterprises/update/{enterprise}', 'backend_enterprises_update')->middleware(['permission:enterprises.update'])->name('backend.enterprises.update');
+            Route::delete('/backend/enterprises/destroy/{enterprise}', 'backend_enterprises_destroy')->middleware(['permission:enterprises.destroy'])->name('backend.enterprises.destroy');
+            Route::get('/backend/enterprises/trashed', 'backend_enterprises_trashed')->middleware(['permission:enterprises.trashed'])->name('backend.enterprises.trashed');
+            Route::patch('/backend/enterprises/restore/{uuid}', 'backend_enterprises_restore')->middleware(['permission:enterprises.restore'])->name('backend.enterprises.restore');
+            Route::delete('/backend/enterprises/force-destroy/{uuid}', 'backend_enterprises_force_destroy')->middleware(['permission:enterprises.force_destroy'])->name('backend.enterprises.force_destroy');
+        });
+        Route::controller(V1EnterpriseTranslationController::class)->group(function () {
+            Route::delete('/backend/enterprise-translations/destroy/{enterpriseTranslation}', 'backend_enterprise_translations_destroy')->middleware(['permission:enterprise-translations.destroy'])->name('backend.enterprise-translations.destroy');
+            Route::get('/backend/enterprise-translations/trashed/{enterprise}', 'backend_enterprise_translations_trashed')->middleware(['permission:enterprise-translations.trashed'])->name('backend.enterprise-translations.trashed')->withTrashed();
+            Route::patch('/backend/enterprise-translations/restore/{uuid}', 'backend_enterprise_translations_restore')->middleware(['permission:enterprise-translations.restore'])->name('backend.enterprise-translations.restore');
+            Route::delete('/backend/enterprise-translations/force-destroy/{uuid}', 'backend_enterprise_translations_force_destroy')->middleware(['permission:enterprise-translations.force_destroy'])->name('backend.enterprise-translations.force_destroy');
         });
 
         // Routes pour : Gestion des Galeries

@@ -86,27 +86,29 @@ class ProductSupplierSeeder extends Seeder
         ];
 
         foreach ($suppliers as $data) {
-            ProductSupplier::create([
-                'division_id' => $cotonou?->id,
-                'currency_id' => $currency?->id,
-                'user_id' => $user?->id,
-                'code' => $data['code'],
-                'type' => $data['type'],
-                'company_name' => $data['company_name'],
-                'contact_name' => $data['contact_name'],
-                'city' => $data['city'],
-                'address' => $data['address'],
-                'latitude' => $data['latitude'],
-                'longitude' => $data['longitude'],
-                'phone' => $data['phone'],
-                'phone_secondary' => $data['phone_secondary'],
-                'email' => $data['email'],
-                'website' => $data['website'],
-                'default_lead_time_days' => $data['default_lead_time_days'],
-                'notes' => $data['notes'],
-                'additional_info' => $data['additional_info'],
-                'status' => $data['status'],
-            ]);
+            ProductSupplier::updateOrCreate(
+                ['code' => $data['code']],
+                [
+                    'division_id' => $cotonou?->id,
+                    'currency_id' => $currency?->id,
+                    'user_id' => $user?->id,
+                    'type' => $data['type'],
+                    'company_name' => $data['company_name'],
+                    'contact_name' => $data['contact_name'],
+                    'city' => $data['city'],
+                    'address' => $data['address'],
+                    'latitude' => $data['latitude'],
+                    'longitude' => $data['longitude'],
+                    'phone' => $data['phone'],
+                    'phone_secondary' => $data['phone_secondary'],
+                    'email' => $data['email'],
+                    'website' => $data['website'],
+                    'default_lead_time_days' => $data['default_lead_time_days'],
+                    'notes' => $data['notes'],
+                    'additional_info' => $data['additional_info'],
+                    'status' => $data['status'],
+                ],
+            );
         }
     }
 }

@@ -69,11 +69,27 @@ if (! function_exists('assertTranslationUniqueness')) {
     }
 }
 
+// Function assertSlugUniqueness()
+if (! function_exists('assertSlugUniqueness')) {
+    function assertSlugUniqueness($entity, array $translations, string $entityLabel, string $backendLangPath, string $nameField = 'name', string $slugField = 'slug')
+    {
+        return BackendHelper::assertSlugUniqueness($entity, $translations, $entityLabel, $backendLangPath, $nameField, $slugField);
+    }
+}
+
 // Function assertTranslationRestore()
 if (! function_exists('assertTranslationRestore')) {
     function assertTranslationRestore($translation, string $entityLabel, string $backendLangPath, string $nameField = 'name', ?string $slugField = 'slug')
     {
         return BackendHelper::assertTranslationRestore($translation, $entityLabel, $backendLangPath, $nameField, $slugField);
+    }
+}
+
+// Function assertSlugRestore()
+if (! function_exists('assertSlugRestore')) {
+    function assertSlugRestore($translation, string $entityLabel, string $backendLangPath, string $nameField = 'name', string $slugField = 'slug')
+    {
+        return BackendHelper::assertSlugRestore($translation, $entityLabel, $backendLangPath, $nameField, $slugField);
     }
 }
 

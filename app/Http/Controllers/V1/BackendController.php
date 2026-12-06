@@ -4,8 +4,10 @@ namespace App\Http\Controllers\V1;
 
 use App\Enums\Blogs\Posts\BlogPostStatus;
 use App\Enums\Clouds\Platforms\CloudPlatformStatus;
+use App\Enums\Enterprises\EnterpriseStatus;
 use App\Enums\Faqs\FaqStatus;
 use App\Enums\Galleries\GalleryStatus;
+use App\Enums\Payments\Methods\PaymentMethodStatus;
 use App\Enums\Permissions\PermissionStatus;
 use App\Enums\Roles\RoleStatus;
 use App\Enums\Subscribes\SubscribeStatus;
@@ -21,8 +23,10 @@ use App\Models\CloudFile;
 use App\Models\CloudFolder;
 use App\Models\CloudPlatform;
 use App\Models\Contact;
+use App\Models\Enterprise;
 use App\Models\Faq;
 use App\Models\Gallery;
+use App\Models\PaymentMethod;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Subscribe;
@@ -69,6 +73,14 @@ class BackendController extends Controller
             ],
             'blogTags' => BlogTag::count(),
             'blogCategories' => BlogCategory::count(),
+            'paymentMethods' => [
+                'total' => PaymentMethod::count(),
+                'active' => PaymentMethod::where('status', PaymentMethodStatus::Active)->count(),
+            ],
+            'enterprises' => [
+                'total' => Enterprise::count(),
+                'active' => Enterprise::where('status', EnterpriseStatus::Active)->count(),
+            ],
             'contacts' => [
                 'total' => Contact::count(),
                 'unread' => Contact::where('is_read', false)->count(),
